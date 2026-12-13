@@ -26,8 +26,8 @@ const upper = (s: string) =>
 const featuredProjects = [
   "HDB RESALE PRICE MODEL",
   "MNIST DIGIT CNN",
-  "ETL PIPELINE",
   "PORTFOLIO RISK ANALYTICS",
+  "ETL PIPELINE",
 ];
 
 export default function SimpleHome() {
@@ -48,8 +48,8 @@ export default function SimpleHome() {
             className="photo"
             src={site.photo}
             alt="Basil Boh"
-            width={120}
-            height={120}
+            width={160}
+            height={160}
           />
           <h1>Basil Boh</h1>
           <div className="muted">Backend engineer, Singapore</div>
