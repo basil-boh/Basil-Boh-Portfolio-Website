@@ -45,7 +45,7 @@ export const about = {
     "I'm Basil, a Computer Science (Honours) undergraduate at NUS who likes to optimise backend systems and make AI systems reliable.",
     "On the backend, I work on what keeps systems fast under load: caching, connection pooling, batching, async and query optimisation. On the AI side, I build RAG pipelines, evals and agent tooling that you can actually measure and debug.",
     "I spent Aug–Nov 2026 on the FX Technology team at Singapore Exchange (SGX). Next, I'm joining Apple in February 2027, then JPMorganChase in August 2027.",
-    "Just a curious, driven guy that's learning how to play the electric guitar!",
+    "Just a curious and driven guy that's learning how to play the electric guitar!",
   ],
   // Each "axis" renders as a labelled brutalist block.
   axes: [
