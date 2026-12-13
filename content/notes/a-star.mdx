@@ -1,0 +1,71 @@
+---
+id: DSA-04
+title: "A* search"
+date: "2026.12"
+sections: ["Data structures & algorithms", "AI, ML & LLMs"]
+order: 4
+tags: [graphs, search, pathfinding]
+excerpt: "Finding a low-cost path through a search space by always expanding the node that looks cheapest overall."
+---
+
+A* finds the cheapest path from a start to a goal. It's Dijkstra's algorithm with a sense of direction: as well as the cost so far, it uses a guess of the cost still to go, so it spends its effort on paths that are heading the right way.
+
+## How it works
+
+Every node n gets a score:
+
+```
+f(n) = g(n) + h(n)
+       │      └── heuristic: estimated cost from n to the goal
+       └── actual cost from the start to n
+```
+
+Keep a priority queue of frontier nodes ordered by f. Repeatedly pop the lowest-f node, and for each neighbour, if you've found a cheaper way to reach it, record the new g and push it. Stop when you pop the goal.
+
+![A 12 by 7 grid with a wall in the middle. Start on the left, goal on the right. A* expands 37 cells and finds a 15-step path around the wall; breadth-first search expands 77 cells to find the same path.](/notes/a-star.svg)
+
+Breadth-first search spreads out evenly in every direction. A* leans towards the goal and only widens out when the wall forces it to.
+
+```python
+import heapq
+
+def a_star(start, goal, neighbours, h):
+    frontier = [(h(start), 0, start)]
+    g = {start: 0}
+    came_from = {}
+    while frontier:
+        _, cost, node = heapq.heappop(frontier)
+        if node == goal:
+            path = [node]
+            while node in came_from:
+                node = came_from[node]
+                path.append(node)
+            return path[::-1]
+        if cost > g[node]:
+            continue                      # stale queue entry
+        for nxt, step in neighbours(node):
+            new = cost + step
+            if new < g.get(nxt, float("inf")):
+                g[nxt] = new
+                came_from[nxt] = node
+                heapq.heappush(frontier, (new + h(nxt), new, nxt))
+    return None
+```
+
+## The heuristic is everything
+
+- If h **never overestimates** the true remaining cost (it's *admissible*), A* is guaranteed to return the shortest path.
+- If h is also *consistent* (h(n) ≤ step cost + h(next)), each node is expanded at most once.
+- **h = 0** turns A* into Dijkstra: correct, but no sense of direction.
+- **A perfect h** walks straight down the optimal path.
+- **An overestimating h** (or weighting it, like f = g + 1.5h) is faster but can return a worse path. Games often take that trade.
+
+Common choices on grids: Manhattan distance with 4-way movement, octile distance with 8-way, and straight-line distance on maps.
+
+## Cost
+
+In the worst case it's the same as Dijkstra, O(E log V), and it has to hold the whole frontier in memory. That memory use is the usual limit on huge search spaces. IDA* and beam search trade optimality or time for memory.
+
+## Where you'll see it
+
+Game characters and robot navigation, route planning (usually with precomputed tricks on top, since road networks are enormous), puzzle solvers like the 15-puzzle, and classical AI planning. It's the textbook example of *informed* search in AI courses. A good heuristic is just encoded domain knowledge.

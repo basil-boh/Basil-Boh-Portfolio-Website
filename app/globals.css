@@ -1,374 +1,587 @@
-@import "tailwindcss";
-
-/* ============================================================
-   DESIGN TOKENS — Kinetic Brutalism (light / paper)
-   ============================================================ */
-@theme {
-  /* ---- LIGHT (default) ---- */
-  --color-bg: #f3f3ee;
-  --color-bg-raised: #fbfbf7;
-  --color-fg: #0a0a0a;
-  --color-muted: #e7e7e0;
-  --color-muted-fg: #56565c;
-  --color-line: #d9d9d1;
-  --color-line-bright: #adada3;
-  --color-accent: #e9eb12; /* the one loud accent — used as a FILL */
-  --color-accent-fg: #050505;
-  --color-accent-ink: #5c5e00; /* accent as TEXT/strokes — stays readable per theme */
-  --color-vec-i: #5c5e00; /* basis vector î (canvas) */
-  --color-vec-j: #0f5f9e; /* basis vector ĵ (canvas) */
-
-  /* canvas-only tokens (read by JS via getComputedStyle) */
-  --color-grid: #dcdcd4;
-  --color-grid-soft: #e6e6de;
-  --color-dot: rgba(10, 10, 10, 0.26);
-  --color-fill-accent: rgba(92, 94, 0, 0.1);
-
-  /* long-form reading */
-  --color-prose: #2c2c30;
-  --color-code: #1f1f24;
-
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
-
-  --ease-brutal: cubic-bezier(0.2, 0, 0, 1);
-}
-
-/* ---- DARK ---- override the same custom properties; utilities + arbitrary
-   var() references all cascade automatically. ---- */
-:root[data-theme="dark"] {
-  --color-bg: #09090b;
-  --color-bg-raised: #0c0c0f;
-  --color-fg: #fafafa;
-  --color-muted: #27272a;
-  --color-muted-fg: #8a8a93;
-  --color-line: #2a2a30;
-  --color-line-bright: #3f3f46;
-  --color-accent: #dfe104; /* loud yellow fill (black text on it) */
-  --color-accent-fg: #050505;
-  --color-accent-ink: #dfe104; /* full-strength lime — readable on OLED */
-  --color-vec-i: #dfe104;
-  --color-vec-j: #4dd0ff;
-
-  --color-grid: #1c1c20;
-  --color-grid-soft: #161619;
-  --color-dot: rgba(250, 250, 250, 0.32);
-  --color-fill-accent: rgba(223, 225, 4, 0.07);
-
-  --color-prose: #c6c6ce;
-  --color-code: #d8d8df;
-}
-
-/* ============================================================
-   BASE
-   ============================================================ */
-* {
-  border-color: var(--color-line);
-}
-
 html {
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: auto; /* Lenis owns scrolling */
-  background: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-display);
-  font-feature-settings: "ss01", "cv01";
-  overflow-x: hidden;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  margin: 0;
+  background: #fff;
+  color: #1f1f1f;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
-/* theme-aware legibility wash behind the hero headline */
-.hero-wash {
-  background: radial-gradient(
-    120% 90% at 20% 40%,
-    var(--color-bg) 0%,
-    color-mix(in srgb, var(--color-bg) 55%, transparent) 45%,
-    color-mix(in srgb, var(--color-bg) 12%, transparent) 100%
-  );
+/* ---------- layout ----------
+   Every block is a two-column row: a 160px label on the left, a 640px
+   content column centred on the page. */
+.sec,
+.topbar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 640px minmax(0, 1fr);
+  column-gap: 40px;
 }
 
-::selection {
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
+.sec > :first-child,
+.topbar-inner > :first-child {
+  grid-column: 1;
+  justify-self: end;
+  width: 160px;
 }
 
-::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+.sec > :nth-child(2) {
+  grid-column: 2;
+  min-width: 0;
 }
 
-a,
-button {
-  color: inherit;
+main {
+  padding: 0 20px 96px;
 }
 
-/* Tabular figures everywhere we show numbers/metrics */
-.tnum {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
+.sec {
+  padding: 32px 0;
+  border-top: 1px solid #ececec;
 }
 
-/* ============================================================
-   TYPOGRAPHY UTILITIES
-   ============================================================ */
-.label {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  font-size: 0.6875rem; /* 11px */
-  line-height: 1;
-  color: var(--color-muted-fg);
+.sec.intro {
+  border-top: 0;
+  padding-top: 48px;
 }
 
-.label-bright {
-  color: var(--color-fg);
+/* ---------- top bar ---------- */
+.topbar {
+  border-bottom: 1px solid #ececec;
+  padding: 0 20px;
 }
 
-.mono {
-  font-family: var(--font-mono);
+.topbar-inner {
+  align-items: center;
+  height: 56px;
 }
 
-.display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
-  text-transform: uppercase;
+.topbar-inner > :last-child {
+  grid-column: 2;
+  justify-self: end;
 }
 
-/* Fluid display sizes */
-.d-hero {
-  font-size: clamp(3rem, 11vw, 11rem);
-}
-.d-xl {
-  font-size: clamp(2.25rem, 6.5vw, 5.5rem);
-}
-.d-lg {
-  font-size: clamp(1.75rem, 4vw, 3.25rem);
+.brand {
+  font-weight: 600;
+  color: #1f1f1f;
+  text-decoration: none;
 }
 
-/* ============================================================
-   BRUTALIST SURFACES
-   ============================================================ */
-.line-t { border-top: 1px solid var(--color-line); }
-.line-b { border-bottom: 1px solid var(--color-line); }
-.line-l { border-left: 1px solid var(--color-line); }
-.line-r { border-right: 1px solid var(--color-line); }
-
-.panel {
-  border: 1.5px solid var(--color-line-bright);
-  background: var(--color-bg-raised);
-  border-radius: 0;
+/* ---------- toggle switch ---------- */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #555;
+  cursor: pointer;
 }
 
-/* Org marks drawn in dark ink on transparency would disappear into the dark
-   palette. Flip lightness but put the hue back, so Twiss keeps its red notch
-   and NUS keeps its crest rather than turning into a negative of itself. */
-:root[data-theme="dark"] .logo-adapt {
-  filter: invert(1) hue-rotate(180deg);
+.switch-track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+  background: #e3e3e8;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: background 0.2s ease;
 }
 
-/* Hard inversion on hover — the brutalist signature, ~90ms snap */
-.invert-hover {
-  transition: background-color 90ms var(--ease-brutal),
-    color 90ms var(--ease-brutal), border-color 90ms var(--ease-brutal);
-}
-.invert-hover:hover,
-.invert-hover:focus-visible {
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  border-color: var(--color-accent);
-}
-.invert-hover:hover .label,
-.invert-hover:focus-visible .label {
-  color: var(--color-accent-fg);
-}
-
-/* Blueprint grid background */
-.grid-bg {
-  background-image:
-    linear-gradient(to right, var(--color-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
-  background-size: 80px 80px;
-}
-
-/* Corner registration cross marks (blueprint feel) */
-.reg::before,
-.reg::after {
-  content: "+";
+.switch-knob {
   position: absolute;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1;
-  color: var(--color-line-bright);
-  pointer-events: none;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.18),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1);
 }
-.reg::before { top: -6px; left: -6px; }
-.reg::after { bottom: -6px; right: -6px; }
 
-/* Focus ring — keep it visible & on-brand */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
+.switch:hover .switch-track {
+  background: #d7d7dd;
+}
+
+.switch[aria-checked="true"] .switch-track {
+  background: #34c759;
+}
+
+.switch[aria-checked="true"] .switch-knob {
+  transform: translateX(18px);
+}
+
+.switch:focus-visible {
+  outline: none;
+}
+
+.switch:focus-visible .switch-track {
+  outline: 2px solid #1f6feb;
   outline-offset: 2px;
 }
 
-/* ============================================================
-   PROSE — long-form reading (note + project pages)
-   ============================================================ */
-.prose {
-  color: var(--color-prose);
-  font-size: 1.0625rem;
-  line-height: 1.8;
-  max-width: 68ch;
+/* ---------- type ---------- */
+h1 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
 }
-@media (min-width: 768px) {
-  .prose {
-    font-size: 1.15rem;
-  }
+
+article h1 {
+  font-size: 26px;
+  line-height: 1.25;
+  margin-bottom: 6px;
 }
-.prose > * + * {
-  margin-top: 1.45em;
-}
-.prose h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
-  font-size: clamp(1.3rem, 2.6vw, 1.85rem);
-  color: var(--color-fg);
-  margin-top: 2.2em;
-  padding-top: 1.2em;
-  border-top: 1px solid var(--color-line);
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-.prose h2::before {
-  content: "";
-  width: 0.7rem;
-  height: 0.7rem;
-  flex: none;
-  background: var(--color-accent-ink);
-  transform: translateY(-0.05em);
-}
-.prose strong {
-  color: var(--color-fg);
+
+/* Section labels */
+h2 {
+  margin: 0;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+  line-height: 26px;
 }
-.prose a {
-  color: var(--color-accent-ink);
+
+h3 {
+  font-size: 18px;
+  margin: 36px 0 8px;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+a {
+  color: #1f1f1f;
   text-decoration: underline;
+  text-decoration-color: #c8c8c8;
   text-underline-offset: 3px;
 }
-.prose ul {
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+figure {
+  margin: 28px 0;
+}
+
+figure img {
+  border: 1px solid #ececec;
+}
+
+figcaption {
+  font-size: 14px;
+  color: #8a8a8a;
+  margin-top: 6px;
+}
+
+pre {
+  background: #f6f6f6;
+  padding: 14px;
+  overflow-x: auto;
+  font-size: 14px;
+  border-radius: 4px;
+}
+
+code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+blockquote {
+  margin: 0 0 16px;
+  padding-left: 16px;
+  border-left: 3px solid #e2e2e2;
+  color: #555;
+}
+
+.muted {
+  color: #8a8a8a;
+}
+
+/* ---------- intro ---------- */
+.photo {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.lede {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact li {
+  margin: 0;
+}
+
+/* ---------- lists ---------- */
+.list {
   list-style: none;
   padding: 0;
-}
-.prose li {
-  position: relative;
-  padding-left: 1.6em;
-}
-.prose li::before {
-  content: "—";
-  position: absolute;
-  left: 0;
-  color: var(--color-accent-ink);
-}
-.prose li + li {
-  margin-top: 0.6em;
-}
-.prose :not(pre) > code {
-  font-family: var(--font-mono);
-  font-size: 0.82em;
-  background: var(--color-muted);
-  color: var(--color-fg);
-  padding: 0.12em 0.4em;
-}
-.prose pre {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  line-height: 1.65;
-  color: var(--color-code);
-  background: var(--color-bg-raised);
-  border: 1px solid var(--color-line-bright);
-  border-left: 2px solid var(--color-accent-ink);
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
-}
-.prose blockquote {
-  border-left: 2px solid var(--color-accent-ink);
-  padding-left: 1.25rem;
-  color: var(--color-muted-fg);
-  font-style: italic;
-  font-size: 1.05em;
+  margin: 0;
 }
 
-/* ============================================================
-   MARQUEE
-   ============================================================ */
-.marquee-track {
-  display: inline-flex;
+.list > li {
+  margin-bottom: 22px;
+}
+
+.list > li:last-child {
+  margin-bottom: 0;
+}
+
+.list.tight > li {
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.row > .muted {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.title:hover {
+  text-decoration: underline;
+}
+
+.meta {
+  font-size: 14px;
+  color: #8a8a8a;
+  margin: 1px 0 6px;
+}
+
+.desc {
+  color: #444;
+}
+
+/* Experience: logo | text */
+.exp {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  column-gap: 20px;
+}
+
+.logo {
+  display: block;
+  width: 76px;
+  height: 36px;
+  margin-top: 2px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.logo-blank {
+  display: flex;
+  align-items: center;
+  color: #8a8a8a;
+  font-weight: 600;
+}
+
+.points {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #333;
+}
+
+.points li {
+  margin-bottom: 4px;
+}
+
+/* Hackathons: result | what | when */
+.results {
+  display: grid;
+  grid-template-columns: 7.5em 1fr auto;
+  column-gap: 16px;
+  row-gap: 10px;
+  align-items: baseline;
+}
+
+.results .when {
+  font-size: 14px;
+  color: #8a8a8a;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
-  will-change: transform;
 }
 
-/* ============================================================
-   ANIMATION HELPERS
-   ============================================================ */
-/* Elements hidden until GSAP reveals them — but only when JS+motion run.
-   The .gsap-ready flag is added to <html> on mount so no-JS users see content. */
-.gsap-ready .reveal-init {
-  visibility: hidden;
+.badge.win {
+  color: #1a7f37;
 }
 
-/* SVG draw-on default state */
-.draw path,
-.draw line,
-.draw circle,
-.draw rect,
-.draw polyline {
-  vector-effect: non-scaling-stroke;
+.badge.other {
+  color: #8a8a8a;
+  font-weight: 400;
 }
 
-/* Theme toggle icon visibility — driven by data-theme, not JS state */
-.t-moon {
-  display: block;
+.back {
+  font-size: 14px;
+  color: #8a8a8a;
+  text-decoration: none;
 }
-.t-sun {
+
+.back:hover {
+  color: #1f1f1f;
+}
+
+/* ---------- notes ---------- */
+.note-cat {
+  border-bottom: 1px solid #ececec;
+}
+
+.note-cat:first-child {
+  border-top: 1px solid #ececec;
+}
+
+.note-cat summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.note-cat summary::-webkit-details-marker {
   display: none;
 }
-:root[data-theme="dark"] .t-moon {
-  display: none;
+
+.note-cat summary::before {
+  content: "";
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 0 2px;
+  border-right: 1.5px solid #8a8a8a;
+  border-bottom: 1.5px solid #8a8a8a;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
 }
-:root[data-theme="dark"] .t-sun {
+
+.note-cat[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.note-cat summary .muted {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.note-cat summary:hover span:first-child {
+  text-decoration: underline;
+  text-decoration-color: #c8c8c8;
+}
+
+.note-cat ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px 22px;
+}
+
+.note-cat li {
+  padding: 3px 0;
+}
+
+.more {
+  margin: 20px 0 0;
+  font-size: 14px;
+}
+
+.note-group {
+  margin-top: 40px;
+}
+
+.note-group h2 {
+  margin-bottom: 14px;
+}
+
+.side-nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 14px;
+}
+
+.side-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+
+.side-nav li {
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.side-nav a {
+  color: #555;
+  text-decoration: none;
+}
+
+.side-nav a:hover {
+  color: #1f1f1f;
+  text-decoration: underline;
+}
+
+.side-nav .current {
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.side-label {
+  margin-top: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.side-label a {
+  color: #8a8a8a;
+}
+
+.prose h2 {
+  margin: 36px 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #1f1f1f;
+  line-height: 1.3;
+}
+
+.prose img {
   display: block;
+  width: 100%;
+  margin: 24px 0;
+  border: 1px solid #ececec;
+  border-radius: 6px;
 }
 
-/* Custom cursor: hide native on fine pointers */
-@media (pointer: fine) {
-  .cursor-host,
-  .cursor-host * {
-    cursor: none;
+.prose pre {
+  line-height: 1.5;
+}
+
+.prose :not(pre) > code {
+  background: #f4f4f4;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid #ececec;
+  font-size: 14px;
+}
+
+.pager span:last-child {
+  text-align: right;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1160px) {
+  .sec,
+  .topbar-inner {
+    grid-template-columns: 160px minmax(0, 640px);
+    justify-content: center;
+  }
+  .sec > :first-child,
+  .topbar-inner > :first-child {
+    justify-self: start;
   }
 }
 
-/* ============================================================
-   REDUCED MOTION — show everything, kill movement
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-  .gsap-ready .reveal-init {
-    visibility: visible !important;
+@media (max-width: 760px) {
+  .sec,
+  .topbar-inner {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
   }
-  .marquee-track {
-    animation: none !important;
+  .topbar-inner {
+    grid-template-columns: 1fr auto;
   }
-  * {
-    scroll-behavior: auto !important;
+  .sec > :first-child {
+    width: auto;
+    margin-bottom: 14px;
+  }
+  .topbar-inner > :first-child {
+    width: auto;
+  }
+  .sec > :nth-child(2),
+  .topbar-inner > :last-child {
+    grid-column: auto;
+  }
+  .results {
+    grid-template-columns: 1fr auto;
+  }
+  .side-nav {
+    position: static;
+  }
+  .side-nav ul {
+    display: none;
+  }
+  .results .badge {
+    grid-column: 1 / -1;
+    margin-bottom: -8px;
   }
 }

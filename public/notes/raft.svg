@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="330" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+<text x="20" y="24" font-weight="600" font-size="13">Who leads</text>
+<rect x="14" y="120" width="86" height="34" rx="17" fill="#fff" stroke="#1f1f1f"/><text x="57" y="142" text-anchor="middle" font-weight="600">Follower</text>
+<rect x="120" y="120" width="92" height="34" rx="17" fill="#fff3c4" stroke="#9a6700"/><text x="166" y="142" text-anchor="middle" font-weight="600">Candidate</text>
+<rect x="232" y="120" width="80" height="34" rx="17" fill="#ddeafe" stroke="#1f6feb"/><text x="272" y="142" text-anchor="middle" font-weight="600">Leader</text>
+<line x1="100" y1="130" x2="118" y2="130" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="212" y1="130" x2="230" y2="130" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="20" y="52" fill="#555" font-size="11">① no heartbeat before a random</text>
+<text x="20" y="66" fill="#555" font-size="11">timeout: bump term, ask for votes</text>
+<text x="20" y="84" fill="#555" font-size="11">② majority of votes: become leader</text>
+<path d="M166 120 C 140 92, 192 92, 170 118" fill="none" stroke="#9a6700" marker-end="url(#k)"/>
+<text x="196" y="100" fill="#9a6700" font-size="11">split vote:</text>
+<text x="196" y="113" fill="#9a6700" font-size="11">retry, new term</text>
+<path d="M150 155 C 130 185, 80 185, 62 157" fill="none" stroke="#1f1f1f" marker-end="url(#k)"/>
+<path d="M272 155 C 262 225, 70 225, 52 157" fill="none" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="20" y="250" fill="#555" font-size="11">③ anyone who sees a higher term</text>
+<text x="20" y="264" fill="#555" font-size="11">steps back down to follower</text>
+<text x="20" y="292" fill="#555" font-size="11">The leader sends heartbeats to keep</text>
+<text x="20" y="306" fill="#555" font-size="11">followers from timing out.</text>
+<text x="340" y="24" font-weight="600" font-size="13">Log replication (5 servers)</text>
+<text x="340" y="64" fill="#1f6feb" font-weight="600">leader</text>
+<rect x="395" y="45" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="415" y="63" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="437" y="45" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="457" y="63" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="479" y="45" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="499" y="63" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t2</text>
+<rect x="521" y="45" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="541" y="63" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<rect x="563" y="45" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="583" y="63" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<text x="340" y="102" fill="#555" font-weight="400">f1</text>
+<rect x="395" y="83" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="415" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="437" y="83" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="457" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="479" y="83" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="499" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t2</text>
+<rect x="521" y="83" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="541" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<rect x="563" y="83" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="583" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<text x="340" y="140" fill="#555" font-weight="400">f2</text>
+<rect x="395" y="121" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="415" y="139" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="437" y="121" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="457" y="139" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="479" y="121" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="499" y="139" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t2</text>
+<rect x="521" y="121" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="541" y="139" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<text x="340" y="178" fill="#555" font-weight="400">f3</text>
+<rect x="395" y="159" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="415" y="177" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="437" y="159" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="457" y="177" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="479" y="159" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="499" y="177" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t2</text>
+<text x="340" y="216" fill="#555" font-weight="400">f4</text>
+<rect x="395" y="197" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="415" y="215" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="437" y="197" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="457" y="215" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t1</text>
+<rect x="479" y="197" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="499" y="215" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t2</text>
+<rect x="521" y="197" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="541" y="215" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<rect x="563" y="197" width="40" height="28" fill="#ddeafe" stroke="#1f1f1f"/><text x="583" y="215" text-anchor="middle" font-family="Menlo, monospace" font-size="11">t3</text>
+<text x="415" y="243" text-anchor="middle" fill="#8a8a8a" font-size="10">1</text>
+<text x="457" y="243" text-anchor="middle" fill="#8a8a8a" font-size="10">2</text>
+<text x="499" y="243" text-anchor="middle" fill="#8a8a8a" font-size="10">3</text>
+<text x="541" y="243" text-anchor="middle" fill="#8a8a8a" font-size="10">4</text>
+<text x="583" y="243" text-anchor="middle" fill="#8a8a8a" font-size="10">5</text>
+<line x1="606" y1="38" x2="606" y2="232" stroke="#1a7f37" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="340" y="268" fill="#1a7f37">entry 5 is on leader, f1, f4 = 3 of 5 → committed</text>
+<text x="340" y="286" fill="#555">f2 and f3 are behind; the leader keeps retrying</text>
+<text x="340" y="304" fill="#555">AppendEntries until they catch up. tN = term</text>
+</svg>

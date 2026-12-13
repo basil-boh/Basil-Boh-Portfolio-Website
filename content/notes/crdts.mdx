@@ -1,0 +1,64 @@
+---
+id: BE-05
+title: "CRDTs"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 5
+tags: [distributed systems, sync, offline-first]
+excerpt: "Data types that let separate devices change the same data offline and always merge to the same result, with no coordinator."
+---
+
+Two people edit the same document, or the same person edits it on a phone and a laptop, while offline. When the devices reconnect, the changes have to be merged. You could lock the document so only one edit happens at a time, but that kills offline use. You could pick "last write wins", but that silently throws one person's work away.
+
+A **CRDT** (Conflict-free Replicated Data Type) is a data structure designed so that concurrent edits **always merge automatically**, and every replica that has seen the same set of edits ends up in the same state. There's no server deciding who wins.
+
+## The trick: a merge that can't go wrong
+
+A state-based CRDT defines a `merge` function that is:
+
+- **commutative**: merge(a, b) = merge(b, a), so the order of syncing doesn't matter;
+- **associative**: merging in any grouping gives the same answer;
+- **idempotent**: merging the same state twice changes nothing, so duplicated or resent messages are harmless.
+
+If your merge has those three properties, replicas can gossip their state in any order, over any unreliable network, and still converge.
+
+## Example: a counter
+
+A plain integer doesn't work. If both devices start at 0 and add 1, each says 1, and merging can't tell "both added one" from "one change seen twice". Instead, a **G-Counter** gives each replica its own slot. A replica only increments its own slot, and merge takes the max of each slot. The value is the sum.
+
+![Replica A on a phone adds 3 offline, giving A:3 B:0. Replica B on a laptop adds 2, giving A:0 B:2. When they sync, merge takes the max of each slot, A:3 B:2, so the value is 5 on both devices.](/notes/crdts.svg)
+
+```python
+class GCounter:
+    def __init__(self, replica_id):
+        self.id = replica_id
+        self.slots = {}
+
+    def increment(self, n=1):
+        self.slots[self.id] = self.slots.get(self.id, 0) + n
+
+    def value(self):
+        return sum(self.slots.values())
+
+    def merge(self, other):
+        for rid, v in other.slots.items():
+            self.slots[rid] = max(self.slots.get(rid, 0), v)
+```
+
+To allow decrements, a **PN-Counter** is just two G-Counters (one for increments, one for decrements) and the value is their difference.
+
+## Other common CRDTs
+
+- **LWW-Register**: a single value where the write with the latest timestamp wins. Simple, but it does drop concurrent writes.
+- **OR-Set** (observed-remove set): add and remove items. Each add gets a unique tag, and a remove only deletes the tags it has seen, so a concurrent add survives a remove.
+- **Sequence CRDTs** for collaborative text: every character gets a unique, ordered ID, so two people typing in the same paragraph interleave sensibly instead of overwriting each other. RGA, Yjs and Automerge's lists are examples.
+
+## The catches
+
+- **Metadata grows.** Deleted items often leave "tombstones" behind, and per-replica slots grow with the number of devices. Real libraries work hard to compact this.
+- **"Converges" isn't the same as "what you meant".** If two people retitle a document at once, a CRDT guarantees everyone sees the same title, not the right one.
+- Invariants that need coordination, like "balance never goes below zero", can't be enforced by merging alone.
+
+## Where you'll see it
+
+Collaborative editors built on Yjs or Automerge, Figma's multiplayer (CRDT-inspired, with a server as tie-breaker), Apple Notes sync, Riak and Redis Enterprise's active-active replication, and local-first apps that work fully offline.

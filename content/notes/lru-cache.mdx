@@ -1,0 +1,60 @@
+---
+id: DSA-05
+title: "LRU cache"
+date: "2026.12"
+sections: ["Data structures & algorithms", "Operating systems & concurrency"]
+order: 5
+tags: [caching, data structures]
+excerpt: "Deciding which cached item to evict: throw out whatever was used least recently. O(1) with a hash map and a linked list."
+---
+
+A cache has limited space, so when it's full and something new arrives, something has to go. **Least Recently Used** evicts the item that hasn't been touched for the longest. The bet is *temporal locality*: things used recently are likely to be used again soon.
+
+## The data structure
+
+You need two things to be O(1):
+
+- a **hash map** to find an item by key, and
+- a **doubly linked list** ordered by recency, so you can move any node to the front, or drop the one at the back, without scanning.
+
+The map points straight at list nodes. A read moves the node to the head. When you're full, the tail is your victim.
+
+![A hash map from keys A to D points at nodes in a doubly linked list ordered C, A, D, B from most to least recent. get(A) moves A to the head. put(E) on a full cache evicts B from the tail and puts E at the head.](/notes/lru-cache.svg)
+
+```python
+from collections import OrderedDict
+
+class LRU:
+    def __init__(self, capacity):
+        self.cap = capacity
+        self.data = OrderedDict()        # a hash map + linked list in one
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        self.data.move_to_end(key)       # now most recent
+        return self.data[key]
+
+    def put(self, key, value):
+        if key in self.data:
+            self.data.move_to_end(key)
+        self.data[key] = value
+        if len(self.data) > self.cap:
+            self.data.popitem(last=False)  # evict least recent
+```
+
+In Python you'd usually just write `@functools.lru_cache(maxsize=1024)` on a function.
+
+## Where LRU goes wrong
+
+- **Scans wreck it.** One pass over a big table touches every page once and flushes everything that was actually hot. That's why databases use variants: Postgres's buffer manager uses a clock-sweep with usage counts, and MySQL's InnoDB splits its LRU list into "young" and "old" parts.
+- **Exact LRU is expensive under concurrency**, because every read is a write to the list. Redis doesn't keep a real list; it samples a few keys and evicts the oldest of the sample. That's close enough and much cheaper.
+- **Frequency matters too.** LFU and hybrids like ARC and W-TinyLFU (used by Java's Caffeine) also track how often an item is used, not just when.
+
+## In operating systems
+
+An OS has the same problem with memory pages: when RAM is full, which page goes to disk? True LRU would mean updating a timestamp on every memory access, which is far too slow. So kernels approximate it with the **clock algorithm**. The hardware sets a "referenced" bit when a page is used; a hand sweeps around the pages, clearing bits, and evicts the first page it finds whose bit is already clear. Linux keeps active and inactive lists that work in the same spirit.
+
+## Where you'll see it
+
+CPU caches (approximately), OS page caches, database buffer pools, CDNs, Redis `maxmemory-policy allkeys-lru`, and every memoised function.

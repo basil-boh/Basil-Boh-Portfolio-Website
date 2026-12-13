@@ -1,0 +1,224 @@
+/* Terminal mode. Everything is scoped under .term so none of it touches the normal site. */
+.term {
+  --bg: #2e3440;
+  --fg: #d8dee9;
+  --dim: #7b8394;
+  --user: #81a1c1;
+  --host: #a3be8c;
+  --path: #88c0d0;
+  --ok: #a3be8c;
+  --err: #bf616a;
+  --warn: #ebcb8b;
+  --accent: #b48ead;
+  --line: #3b4252;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  padding: 20px 24px 40vh;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--font-mono), "JetBrains Mono", Menlo, "DejaVu Sans Mono", ui-monospace, monospace;
+  -webkit-font-smoothing: antialiased;
+  cursor: text;
+}
+
+.term ::selection {
+  background: #434c5e;
+}
+
+.term a,
+.term a:visited {
+  color: var(--path);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--path) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.term a:hover {
+  text-decoration-color: var(--path);
+}
+
+.term .entry {
+  margin-bottom: 10px;
+}
+
+.term .out {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 110ch;
+}
+
+.term .banner {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  white-space: pre;
+  line-height: 1.15;
+  font-size: clamp(6px, 1.6vw, 15px);
+  overflow: hidden;
+}
+.term .banner-sm {
+  display: none;
+}
+
+/* ---------- prompt ---------- */
+.term .prompt-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.6ch;
+}
+.term .prompt {
+  white-space: nowrap;
+  user-select: none;
+}
+.term .p-user,
+.term .p-sym {
+  color: var(--user);
+}
+.term .p-host {
+  color: var(--host);
+}
+.term .p-path {
+  color: var(--path);
+}
+
+.term .cmd-input {
+  flex: 1;
+  min-width: 8ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--fg);
+  caret-color: var(--fg);
+}
+.term .cmd-input.valid {
+  color: var(--ok);
+}
+.term .cmd-input.invalid {
+  color: var(--err);
+}
+
+/* ---------- output atoms ---------- */
+.term .c-dim {
+  color: var(--dim);
+}
+.term .c-fg {
+  color: var(--fg);
+}
+.term .c-ok {
+  color: var(--ok);
+}
+.term .c-err {
+  color: var(--err);
+}
+.term .c-warn {
+  color: var(--warn);
+}
+.term .c-user {
+  color: var(--user);
+}
+.term .c-accent {
+  color: var(--accent);
+}
+.term .b {
+  font-weight: 700;
+}
+
+.term .run {
+  all: unset;
+  cursor: pointer;
+  color: var(--path);
+}
+.term .run:hover,
+.term .run:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.term .grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12ch, 1fr));
+  max-width: 96ch;
+  column-gap: 2ch;
+}
+
+.term .rows {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 2ch;
+  max-width: 110ch;
+}
+
+.term .li-main {
+  display: inline-block;
+}
+
+.term .shot {
+  display: block;
+  max-width: min(100%, 720px);
+  height: auto;
+  margin: 8px 0 4px;
+  border: 1px solid var(--line);
+}
+
+.term .diagram {
+  max-width: min(100%, 640px);
+  background: #fff;
+  border-radius: 4px;
+}
+
+.term .thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+.term .thumbs a {
+  display: block;
+  border: 1px solid var(--line);
+  line-height: 0;
+}
+.term .thumbs a:hover {
+  border-color: var(--path);
+}
+.term .thumbs img {
+  height: 96px;
+  width: auto;
+}
+
+@media (max-width: 640px) {
+  .term {
+    padding: 14px 12px 40vh;
+    font-size: 13px;
+  }
+  .term .banner-lg {
+    display: none;
+  }
+  .term .banner-sm {
+    display: block;
+    font-size: clamp(8px, 3vw, 15px);
+  }
+  .term .rows {
+    grid-template-columns: 1fr;
+  }
+  .term .rows > :nth-child(even) {
+    margin-bottom: 6px;
+  }
+  .term .li {
+    margin-bottom: 4px;
+  }
+  .term .li-meta {
+    display: block;
+    padding-left: 4ch;
+  }
+  /* Keep iOS from zooming the page when the input takes focus. */
+  .term .cmd-input {
+    font-size: 16px;
+  }
+}

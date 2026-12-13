@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="640" height="330" fill="#fff"/>
+  <defs>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6feb"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker>
+  </defs>
+  <text x="40" y="30" fill="#555">hash map: key → node</text>
+  <g font-family="Menlo, monospace">
+    <rect x="40" y="42" width="70" height="28" fill="#f4f4f4" stroke="#1f1f1f"/><text x="75" y="61" text-anchor="middle">A</text>
+    <rect x="40" y="70" width="70" height="28" fill="#f4f4f4" stroke="#1f1f1f"/><text x="75" y="89" text-anchor="middle">B</text>
+    <rect x="40" y="98" width="70" height="28" fill="#f4f4f4" stroke="#1f1f1f"/><text x="75" y="117" text-anchor="middle">C</text>
+    <rect x="40" y="126" width="70" height="28" fill="#f4f4f4" stroke="#1f1f1f"/><text x="75" y="145" text-anchor="middle">D</text>
+  </g>
+  <text x="200" y="30" fill="#555">doubly linked list, most → least recently used</text>
+  <g font-weight="600" text-anchor="middle">
+    <rect x="200" y="80" width="70" height="44" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="235" y="107">C</text>
+    <rect x="310" y="80" width="70" height="44" rx="4" fill="#fff" stroke="#1f1f1f"/><text x="345" y="107">A</text>
+    <rect x="420" y="80" width="70" height="44" rx="4" fill="#fff" stroke="#1f1f1f"/><text x="455" y="107">D</text>
+    <rect x="530" y="80" width="70" height="44" rx="4" fill="#fde2e2" stroke="#cf222e"/><text x="565" y="107">B</text>
+  </g>
+  <g stroke="#1f1f1f" marker-end="url(#k)" marker-start="url(#k)">
+    <line x1="272" y1="102" x2="308" y2="102"/><line x1="382" y1="102" x2="418" y2="102"/><line x1="492" y1="102" x2="528" y2="102"/>
+  </g>
+  <text x="235" y="146" text-anchor="middle" fill="#1f6feb" font-size="12">head (MRU)</text>
+  <text x="565" y="146" text-anchor="middle" fill="#cf222e" font-size="12">tail (LRU)</text>
+  <g stroke="#8a8a8a" stroke-dasharray="3 3" fill="none">
+    <path d="M110 56 C 160 56, 300 60, 330 78"/><path d="M110 84 C 300 30, 540 40, 560 78"/><path d="M110 112 C 150 112, 190 100, 198 100"/><path d="M110 140 C 250 170, 420 160, 450 126"/>
+  </g>
+  <line x1="30" y1="185" x2="610" y2="185" stroke="#ececec"/>
+  <text x="40" y="215" font-weight="600">get(A)</text>
+  <text x="140" y="215" fill="#555">find A's node via the map, unlink it, move it to the head.  O(1)</text>
+  <text x="200" y="245" font-family="Menlo, monospace" fill="#1f6feb">A ⇄ C ⇄ D ⇄ B</text>
+  <text x="40" y="285" font-weight="600">put(E)</text>
+  <text x="140" y="285" fill="#555">cache full: drop the tail (B) from list and map, insert E at head.  O(1)</text>
+  <text x="200" y="312" font-family="Menlo, monospace"><tspan fill="#1f6feb">E ⇄ A ⇄ C ⇄ D</tspan><tspan fill="#cf222e">    B evicted</tspan></text>
+</svg>

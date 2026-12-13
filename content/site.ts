@@ -10,6 +10,7 @@ export const site = {
   tagline:
     "I build backend systems that stay fast under load and AI pipelines that stay honest under scrutiny.",
   location: "Singapore",
+  photo: "/me.jpg",
   email: "basil.boh001@gmail.com",
   phone: "+65 9224 0889",
   status: "OPEN TO WORK",
@@ -43,7 +44,7 @@ export const about = {
   body: [
     "I'm Basil, a backend and AI engineer. I geek out on the parts of a system that decide whether it survives real load: caching, connection pooling, batch processing, async, and heavy query optimisation.",
     "The other half of my brain lives in AI infrastructure. I build RAG pipelines, evals and agent harnesses that are measurable and debuggable instead of held together by vibes.",
-    "I'm a Computer Science (Honours) student at NUS, currently interning on the FX Technology team at Singapore Exchange (SGX). Most of what I build starts as a hackathon hack and grows from there.",
+    "I'm a Computer Science (Honours) student at NUS. I spent Aug–Nov 2026 on the FX Technology team at Singapore Exchange (SGX), and I'm joining Apple in February 2027, then JPMorganChase in August 2027. I'm curious by default, and most of my free time goes into tinkering with things just to see how they work.",
   ],
   // Each "axis" renders as a labelled brutalist block.
   axes: [
@@ -592,6 +593,8 @@ export type Experience = {
   role: string;
   period: string;
   location: string;
+  /** A role that's been signed but hasn't started yet. */
+  incoming?: boolean;
   points: string[];
   /** Headline numbers for the role. Omitted where there aren't any worth quoting. */
   metrics?: { label: string; value: string }[];
@@ -600,45 +603,51 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
-    org: "SINGAPORE EXCHANGE",
-    logo: { src: "/companies/sgx.png", alt: "Singapore Exchange (SGX) logo", w: 1394, h: 408 },
-    role: "Analyst Intern, FX Technology",
-    period: "AUG 2026 — NOW",
-    location: "Singapore",
-    points: [
-      "Handle deployment, configuration and production reliability for MaxxTrader, a low-latency FX trading platform used by bank, hedge fund and asset manager clients.",
-      "Track and analyse MaxxTrader performance metrics spanning latency, throughput and system reliability to surface bottlenecks, partnering with Development, QA and Sales on client-driven technical solutions.",
-    ],
-    stack: ["FX Trading", "Low-Latency Systems", "MaxxTrader", "Production Reliability"],
+    org: "JPMORGANCHASE",
+    logo: { src: "/companies/jpmorgan.svg", alt: "J.P. Morgan logo", w: 98, h: 21 },
+    role: "Incoming",
+    period: "AUG 2027",
+    location: "",
+    incoming: true,
+    points: [],
+    stack: [],
   },
   {
-    org: "TWISS",
-    logo: { src: "/companies/twiss.png", alt: "Twiss logo", w: 246, h: 67, adaptDark: true },
-    role: "Software Engineer Intern",
-    period: "APR 2026 — JUN 2026",
+    org: "APPLE",
+    logo: { src: "/companies/apple.svg", alt: "Apple logo", w: 814, h: 1000 },
+    role: "Incoming",
+    period: "FEB 2027 — AUG 2027",
+    location: "",
+    incoming: true,
+    points: [],
+    stack: [],
+  },
+  {
+    org: "SINGAPORE EXCHANGE",
+    logo: { src: "/companies/sgx.png", alt: "Singapore Exchange (SGX) logo", w: 1394, h: 408 },
+    role: "Technical Analyst Intern",
+    period: "AUG 2026 — NOV 2026",
     location: "Singapore",
     points: [
-      "Building WatchTower, an AI operations layer for F&B — turning RTSP camera feeds into a queryable event stream (queue buildup, table turnover, kitchen congestion) with realtime alerts and natural-language 'ask-your-camera' queries.",
-      "Designed a multimodal pipeline fusing YOLO and Vertex AI Vision detections with an OpenAI summarisation layer to emit autonomous operational recommendations.",
-      "Shipped a tiered cost-optimisation layer — a cheap vision model for steady-state monitoring, escalating to a stronger multimodal one only on anomaly triggers — cutting daily vision-inference volume from 10M to 1.5M tokens (85% cheaper), on FastAPI + Next.js + Supabase Realtime on Cloud Run.",
+      "Optimised pricing component workflows, reducing execution time from 4 hours to 1 min 40 secs (144× faster) by utilising concurrency, batch processing and data partitioning techniques.",
+      "Engineered deployment and reliability pipelines for MaxxTrader, a low-latency FX platform processing 365K–533K transactions daily for 200+ institutional clients.",
     ],
     metrics: [
-      { label: "INFERENCE COST", value: "-85%" },
-      { label: "VISION TOKENS / DAY", value: "1.5M" },
+      { label: "PRICING RUN", value: "144× faster" },
+      { label: "TXNS / DAY", value: "365K–533K" },
+      { label: "INSTITUTIONAL CLIENTS", value: "200+" },
     ],
-    stack: ["FastAPI", "Next.js", "Vertex AI", "OpenAI", "Supabase"],
+    stack: ["Concurrency", "Batch Processing", "Data Partitioning", "Low-Latency Systems"],
   },
   {
     org: "BIOHACKK",
     logo: { src: "/companies/biohackk.png", alt: "Biohackk logo", w: 94, h: 102, displayHeight: 62 },
     role: "Software Engineer Intern",
-    period: "JAN 2026 — APR 2026",
+    period: "JAN 2026 — JUN 2026",
     location: "Singapore",
     points: [
-      "Built secure auth with Singpass and Google OAuth using state, nonce and token validation for end-to-end security.",
-      "Integrated Apple HealthKit and third-party IoT/biometric SDKs (Omron, smart scales, Visbody) for realtime bidirectional sync across 4+ biometric sources.",
-      "Designed Supabase + GCP services and data pipelines ingesting 10,000+ health readings a day, cutting API response times from 3s to 500ms (83% faster) on schemas built for user metrics, streaks, leaderboards and health tracking.",
-      "Shipped AI-powered nutritional analysis (OCR + LLMs), push notifications and dynamic data-visualisation dashboards.",
+      "Built a full-stack mobile health-tech app with secure auth (Singpass OAuth, Google OAuth) and realtime bidirectional sync across 4+ biometric sources (Apple HealthKit, Omron, smart scales, Visbody).",
+      "Designed Supabase + GCP backend services and data pipelines ingesting 10,000+ health readings per day, cutting API response times from 3s to 500ms (83% faster) with scalable schemas for user metrics, streaks, leaderboards and health tracking.",
     ],
     metrics: [
       { label: "API RESPONSE", value: "-83%" },
@@ -646,22 +655,6 @@ export const experience: Experience[] = [
       { label: "BIOMETRIC SOURCES", value: "4+" },
     ],
     stack: ["React Native", "Supabase", "GCP", "Apple HealthKit"],
-  },
-  {
-    org: "DNDTS PTE. LTD.",
-    logo: { src: "/companies/dndts.png", alt: "DND Technologies logo", w: 756, h: 330, displayHeight: 42 },
-    role: "Software Engineer Intern",
-    period: "MAY 2025 — JUL 2025",
-    location: "Singapore",
-    points: [
-      "Built and maintained a full-stack logistical inventory management system tracking SKUs, price points, model numbers and shipments, with React (Vite, Mantine) and a Go backend on SQL + Docker.",
-      "Shipped new features and system enhancements; optimised SQL query performance across microservices and internal tools, cutting a core internal query from 5s to 0.28s — 18× faster.",
-    ],
-    metrics: [
-      { label: "CORE QUERY", value: "0.28s" },
-      { label: "SPEEDUP", value: "18×" },
-    ],
-    stack: ["React", "Go", "SQL", "Docker"],
   },
   {
     org: "NUS STUDENTS' COMPUTING CLUB",
@@ -677,7 +670,7 @@ export const experience: Experience[] = [
     period: "SEP 2024 — SEP 2025",
     location: "Singapore",
     points: [
-      "Led 100+ members across subcommittees to organise 7 major faculty-wide events, growing total attendance from 3,800 to 5,000 computing students — 32% year-over-year.",
+      "Led 100+ members across subcommittees to organise 7 major faculty-wide events, growing total attendance from 3,800 to 5,000 computing students (32% year-over-year).",
       "Coordinated hackathons, tech talks and workshops while leading sponsorship outreach, growing sponsor funding from $11k+ to $23k+ (109% year-over-year); mentored junior leaders for continuity.",
     ],
     metrics: [
@@ -702,8 +695,14 @@ export const experience: Experience[] = [
     period: "AUG 2024 — AUG 2025",
     location: "Singapore",
     points: [
-      "Secured sponsorships and partnerships for large-scale fintech events.",
-      "Built strategic collaborations to enhance engagement and funding.",
+      "Secured $28k in sponsorship towards the $150k+ raised for flagship fintech events.",
+      "Onboarded 6 new companies to the society's sponsor list, widening the pool for future events.",
+      "Built strategic collaborations with partners to grow event engagement and long-term funding.",
+    ],
+    metrics: [
+      { label: "NEW COMPANIES ONBOARDED", value: "6" },
+      { label: "SPONSORSHIP SECURED", value: "$28k" },
+      { label: "SOCIETY TOTAL", value: "$150k+" },
     ],
     stack: ["Partnerships", "Sponsorships", "Fintech"],
   },
@@ -788,7 +787,7 @@ export const hackathons: Hackathon[] = [
     id: "H-03",
     event: "RALPHTHON @SG",
     project: "SnapRoom",
-    result: "2ND PLACE",
+    result: "2ND / 124",
     isWin: true,
     date: "MAY 2026",
     location: "Singapore",
@@ -799,7 +798,7 @@ export const hackathons: Hackathon[] = [
     id: "H-04",
     event: "AI ENGINEER SINGAPORE",
     project: "DataForge",
-    result: "FEATURED BUILD",
+    result: "PARTICIPANT",
     date: "MAY 2026",
     location: "Singapore",
     desc: "An end-to-end AI engineering prototype — agents, retrieval and structured-output evaluation — built alongside OpenAI, Cursor, Vercel, Google DeepMind and ElevenLabs.",
@@ -809,7 +808,7 @@ export const hackathons: Hackathon[] = [
     id: "H-05",
     event: "GRABMAPS",
     project: "Personality Map",
-    result: "LIVE AI DEMO",
+    result: "PARTICIPANT",
     date: "APR 2026",
     location: "Singapore",
     desc: "A tap-a-place experience on Grab Maps where archetype characters deliver review-flavoured monologues in ElevenLabs voices, brokered through a key-safe Vercel Serverless BFF.",
@@ -819,7 +818,7 @@ export const hackathons: Hackathon[] = [
     id: "H-06",
     event: "NUS HACK&ROLL",
     project: "Reely",
-    result: "SHIPPED TO CLOUD RUN",
+    result: "PARTICIPANT",
     date: "JAN 2026",
     location: "Singapore",
     desc: "A GeoGuessr-style game that geolocates uploaded images and videos via Gemini Vision, with FFmpeg scene detection and a Dockerised stack on GCP Cloud Run.",
@@ -829,7 +828,7 @@ export const hackathons: Hackathon[] = [
     id: "H-07",
     event: "GOOGLE GEMINI",
     project: "Urban Incident Review",
-    result: "LONG-VIDEO AI",
+    result: "PARTICIPANT",
     date: "JAN 2026",
     location: "Singapore",
     desc: "An AI video analysis platform answering natural-language queries over footage with timestamped, confidence-scored findings using the Gemini Files API and Gemini 3 Pro.",

@@ -1,0 +1,71 @@
+---
+id: DSA-09
+title: "Union-Find"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 9
+tags: [graphs, data structures]
+excerpt: "Tracking which items belong to the same group, with merges and lookups in practically constant time. Great for connectivity and cycle detection."
+---
+
+Union-Find (also called a **disjoint set union**, or DSU) keeps track of items split into non-overlapping groups. It supports exactly two operations, and makes both nearly free:
+
+- **union(a, b)**: merge the groups containing a and b;
+- **find(a)**: which group is a in? Two items are connected if they have the same answer.
+
+It can't split groups apart again, and it can't easily list a group's members. In exchange, a sequence of operations runs in close to linear time.
+
+## How it works
+
+Each group is a tree, stored as nothing more than a `parent` array. Each item points to its parent, and the root points to itself. The root is the group's name.
+
+- **find** follows parent pointers up to the root.
+- **union** finds both roots and makes one point at the other.
+
+![Left: three groups, with 1 and 2 under root 0, 4 under root 3, and 5 alone. Middle: union(2, 4) finds roots 0 and 3 and hangs 3 under 0. Right: calling find(4) re-points 4 directly at the root 0.](/notes/union-find.svg)
+
+On its own that can build long chains, which makes find slow. Two small tricks fix it:
+
+1. **Union by rank (or size):** always hang the shorter tree under the taller one, so trees stay shallow.
+2. **Path compression:** during find, point every node you passed straight at the root. The next lookup is one hop.
+
+```python
+class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])   # path compression
+        return self.parent[x]
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb:
+            return False                                  # already together
+        if self.rank[ra] < self.rank[rb]:
+            ra, rb = rb, ra
+        self.parent[rb] = ra                              # union by rank
+        if self.rank[ra] == self.rank[rb]:
+            self.rank[ra] += 1
+        return True
+```
+
+## Cost
+
+With both tricks, each operation costs **O(α(n))** amortised, where α is the inverse Ackermann function. α(n) is at most 4 for any n you could fit in the universe, so in practice it's constant time.
+
+## Detecting cycles
+
+Process the edges of an undirected graph one by one. If both ends of an edge are **already in the same group**, adding that edge closes a loop. `union` returning `False` above is exactly that signal.
+
+That's the core of **Kruskal's algorithm** for minimum spanning trees: sort edges by weight, and add each one unless it would create a cycle.
+
+## Where you'll see it
+
+- Network connectivity: are these two machines (or people) connected through some chain of links?
+- Kruskal's MST, used for laying cable or clustering.
+- Image processing: labelling connected regions of pixels.
+- Merging accounts or records that share an email or phone number.
+- Type inference in compilers (unification), and percolation simulations.

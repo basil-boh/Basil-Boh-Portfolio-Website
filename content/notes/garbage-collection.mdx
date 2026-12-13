@@ -1,0 +1,60 @@
+---
+id: PL-01
+title: "Garbage collection"
+date: "2026.12"
+sections: ["Programming languages & runtimes"]
+order: 1
+tags: [memory, runtimes]
+excerpt: "Automatically finding and reclaiming memory a program can no longer reach, and the pauses and overhead that come with it."
+---
+
+In C you `malloc` memory and must remember to `free` it exactly once. Forget, and you leak. Free too early, and you get use-after-free bugs, which are a large share of real-world security holes. A garbage collector (GC) takes that job away: the runtime works out which objects the program can't possibly use any more and frees them itself.
+
+"Can't possibly use" means **unreachable**. If no chain of pointers leads from the program's live variables to an object, the program has no way to touch it again.
+
+## Tracing: mark and sweep
+
+1. Start from the **roots**: local variables on every thread's stack, globals, and CPU registers.
+2. **Mark**: follow every pointer from the roots, and from those objects, and so on, marking everything you reach.
+3. **Sweep**: walk the heap and free every object that wasn't marked.
+
+![Roots on the stack and in globals point to heap objects U, C and F, which point on to P and I. Those are marked live. X, Y and Z are not reachable from any root, so they are swept, even though X and Y point at each other.](/notes/garbage-collection.svg)
+
+```python
+def collect(roots, heap):
+    marked = set()
+    stack = list(roots)
+    while stack:                        # mark
+        obj = stack.pop()
+        if obj in marked:
+            continue
+        marked.add(obj)
+        stack.extend(obj.references)
+    for obj in list(heap):              # sweep
+        if obj not in marked:
+            heap.remove(obj)
+```
+
+## Reference counting
+
+The other main approach: every object counts how many pointers refer to it, and is freed the moment that count drops to 0. Memory is reclaimed promptly and there are no big pauses, but every pointer copy updates a counter, and it **can't free cycles**. X and Y in the diagram keep each other's counts at 1 forever. CPython uses reference counting plus a separate cycle detector for exactly this reason. Swift uses it (as ARC) and asks programmers to mark back-references `weak`.
+
+## Making tracing fast
+
+A naive collector stops the whole program while it works (**stop-the-world**). Real ones use a few big ideas:
+
+- **Generations.** Most objects die young: temporary strings, loop variables, request objects. So collect a small "young" area often and cheaply, and the big "old" area rarely. Objects that survive a few young collections get promoted.
+- **Concurrent marking.** Mark while the program keeps running, using a *write barrier* (a small hook on pointer writes) so the collector doesn't miss pointers the program moves around. Go's collector does this with a tri-colour scheme and keeps pauses well under a millisecond.
+- **Compaction.** Move live objects together to defeat fragmentation, then fix up the pointers. Allocation becomes a pointer bump, which is faster than `malloc`.
+
+## The costs
+
+- **Pauses**: even short stop-the-world phases show up in p99 latency. Java's ZGC and Shenandoah aim for sub-millisecond pauses on huge heaps.
+- **Memory overhead**: a collector usually needs headroom, often 1.5 to 2 times the live data, to run efficiently.
+- **CPU**: marking and barriers take a few percent to tens of percent of CPU, depending on how much garbage you make.
+
+The cheapest garbage is the garbage you never create, which is why allocation-heavy hot paths (building strings in loops, boxing numbers) show up so often in profiles.
+
+## Where you'll see it
+
+The JVM (G1, ZGC, Shenandoah), .NET, Go, JavaScript engines like V8 (generational, with concurrent marking), Python (refcounting plus cycle GC), Ruby, and Haskell. Rust takes another route entirely: the compiler's ownership rules decide at compile time when memory is freed, so there's no collector at all.

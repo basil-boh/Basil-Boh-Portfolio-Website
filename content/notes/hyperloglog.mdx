@@ -1,0 +1,61 @@
+---
+id: DSA-03
+title: "HyperLogLog"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 3
+tags: [probabilistic, counting]
+excerpt: "Estimating how many unique items you've seen, to within ~1%, in 12 KB of memory. Redis, BigQuery and Presto all use it."
+---
+
+Counting distinct things exactly is expensive: to know whether a visitor is new you have to remember every visitor you've seen. A billion unique IDs is gigabytes of memory. HyperLogLog (HLL) gives you an estimate with around 1% error using a fixed few kilobytes, no matter how many items go in.
+
+## The intuition
+
+Hash each item to a random-looking bit string. About half of all hashes start with `1`, a quarter start with `01`, an eighth with `001`, and so on. So if the longest run of leading zeros you've ever seen is 10, you've probably seen around 2¹⁰ distinct items. Duplicates hash to the same value, so they don't change anything.
+
+One such counter is very noisy, because a single lucky hash throws it off. HLL fixes that by splitting the stream into many buckets and averaging.
+
+## How it works
+
+1. Hash the item.
+2. Use the first *p* bits to pick one of m = 2ᵖ registers.
+3. In the remaining bits, find the position of the first 1 (leading zeros + 1).
+4. Store the **max** of that value and what the register already holds.
+
+To estimate, combine all registers with a harmonic mean, which stops a few unlucky large registers from dominating.
+
+![The item "user_8812" is hashed. Its first four bits, 0110, select register 6. The rest starts with three zeros, so the candidate value is 4. Register 6 keeps the max it has seen. The estimate is a harmonic mean over all 16 registers.](/notes/hyperloglog.svg)
+
+```python
+import hashlib
+
+P = 14                      # 2^14 = 16384 registers
+M = 1 << P
+regs = [0] * M
+
+def add(item):
+    h = int.from_bytes(hashlib.sha1(item.encode()).digest()[:8], "big")
+    idx = h >> (64 - P)                      # first P bits
+    rest = (h << P) & ((1 << 64) - 1)
+    rank = 64 - P + 1 if rest == 0 else (64 - rest.bit_length()) + 1
+    regs[idx] = max(regs[idx], rank)
+
+def estimate():
+    alpha = 0.7213 / (1 + 1.079 / M)
+    return alpha * M * M / sum(2.0 ** -r for r in regs)
+```
+
+(Real implementations add corrections for very small and very large counts.)
+
+## Why it's so popular
+
+- **Error is about 1.04 / √m.** With 16,384 registers that's ~0.81%, in 12 KB.
+- **Sketches merge.** Take the max of each register across two sketches and you get the sketch of the union. So you can count uniques per hour and combine them into per day, or compute on many machines and merge, without double-counting.
+- Adding an item is O(1) and never allocates.
+
+The limit: it only counts. You can't ask whether a particular item is in there (that's a Bloom filter's job), and intersections are only rough.
+
+## Where you'll see it
+
+Redis's `PFADD` / `PFCOUNT` (exactly the 12 KB, 0.81% setup above), BigQuery's `APPROX_COUNT_DISTINCT`, Presto/Trino's `approx_distinct`, and most analytics tools that show "unique visitors".

@@ -1,0 +1,60 @@
+---
+id: DSA-08
+title: "KMP string search"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 8
+tags: [strings, algorithms]
+excerpt: "Finding a word inside a long string without going back over characters you've already checked."
+---
+
+The obvious way to find a pattern in a text is to try every starting position and compare character by character. When a comparison fails, you shift by one and start again from scratch. On unlucky inputs like searching for `AAAAB` in `AAAAAAAAAA…`, that's O(n × m).
+
+Knuth–Morris–Pratt (KMP) notices that a failed comparison still tells you something. If you've matched `ABAB` and then fail, you already know the last two characters you read were `AB`, which is also how the pattern *starts*. So you can slide the pattern forward and carry on from there, without re-reading the text.
+
+## Step 1: the prefix table
+
+For each position i in the pattern, compute **lps[i]**: the length of the longest proper prefix of `pattern[0..i]` that is also a suffix of it. This depends only on the pattern, so you build it once.
+
+For `ABABC`: `A`→0, `AB`→0, `ABA`→1 (`A`), `ABAB`→2 (`AB`), `ABABC`→0.
+
+## Step 2: the search
+
+Walk through the text with one pointer that only moves forward. On a match, advance in both text and pattern. On a mismatch at pattern position j, don't go back in the text. Set j = lps[j − 1] and compare again.
+
+![Top: the pattern ABABC with its prefix table 0 0 1 2 0. Bottom: searching the text ABABABC. The first try matches ABAB then fails at text index 4. Since lps[3] is 2, the pattern slides so its first two characters line up with the AB already read, and the second try completes the match at index 2.](/notes/kmp.svg)
+
+```python
+def build_lps(p):
+    lps = [0] * len(p)
+    k = 0                                  # length of current matched prefix
+    for i in range(1, len(p)):
+        while k and p[i] != p[k]:
+            k = lps[k - 1]
+        if p[i] == p[k]:
+            k += 1
+        lps[i] = k
+    return lps
+
+def kmp_find(text, p):
+    lps, j, hits = build_lps(p), 0, []
+    for i, ch in enumerate(text):
+        while j and ch != p[j]:
+            j = lps[j - 1]                 # slide the pattern, not the text
+        if ch == p[j]:
+            j += 1
+        if j == len(p):
+            hits.append(i - j + 1)
+            j = lps[j - 1]                 # keep going for overlapping matches
+    return hits
+
+kmp_find("ABABABC", "ABABC")   # [2]
+```
+
+## Cost
+
+Building the table is O(m) and the search is O(n), so O(n + m) overall, guaranteed, with O(m) extra memory. The `while` loops look like they could blow up, but j can only drop by as much as it has risen, so the total work is linear.
+
+## In practice
+
+For everyday searches, simpler algorithms often win. Boyer–Moore-style searches skip ahead by up to m characters on a mismatch, and libc's `memmem` and Python's `str.find` use tuned hybrids. KMP's strength is its **guaranteed** linear time and the fact that it reads the input strictly left to right, so it works on streams you can't rewind. The prefix-table idea shows up again in Aho–Corasick, which searches for many patterns at once (virus scanners, `grep -F` with lots of words), and in string problems like finding a string's shortest repeating unit.

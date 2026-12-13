@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+<rect width="640" height="290" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+<text x="40" y="40" font-weight="600">"user_8812"</text>
+<line x1="130" y1="36" x2="185" y2="36" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="140" y="28" fill="#8a8a8a" font-size="11">hash</text>
+<text x="195" y="41" font-family="Menlo, monospace" fill="#1f6feb" font-weight="600">0</text>
+<text x="208" y="41" font-family="Menlo, monospace" fill="#1f6feb" font-weight="600">1</text>
+<text x="221" y="41" font-family="Menlo, monospace" fill="#1f6feb" font-weight="600">1</text>
+<text x="234" y="41" font-family="Menlo, monospace" fill="#1f6feb" font-weight="600">0</text>
+<text x="247" y="41" font-family="Menlo, monospace" fill="#cf222e" font-weight="600">0</text>
+<text x="260" y="41" font-family="Menlo, monospace" fill="#cf222e" font-weight="600">0</text>
+<text x="273" y="41" font-family="Menlo, monospace" fill="#cf222e" font-weight="600">0</text>
+<text x="286" y="41" font-family="Menlo, monospace" fill="#1a7f37" font-weight="600">1</text>
+<text x="299" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">0</text>
+<text x="312" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="325" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="338" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="351" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">0</text>
+<text x="364" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="377" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">0</text>
+<text x="390" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">0</text>
+<text x="403" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="416" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">0</text>
+<text x="429" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<text x="442" y="41" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">1</text>
+<path d="M195 50 h50" stroke="#1f6feb"/><text x="195" y="68" fill="#1f6feb" font-size="12">first 4 bits = 6</text>
+<text x="195" y="84" fill="#1f6feb" font-size="12">→ register 6</text>
+<path d="M247 50 h50" stroke="#cf222e"/><text x="300" y="68" fill="#cf222e" font-size="12">3 leading zeros, first 1 at</text>
+<text x="300" y="84" fill="#cf222e" font-size="12">position 4 → candidate value 4</text>
+<text x="40" y="135" fill="#555">16 registers, each keeps the MAX value it has ever seen</text>
+<rect x="40" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="57.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">2</text>
+<text x="57.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">0</text>
+<rect x="75" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="92.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">5</text>
+<text x="92.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">1</text>
+<rect x="110" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="127.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">1</text>
+<text x="127.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">2</text>
+<rect x="145" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="162.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">3</text>
+<text x="162.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">3</text>
+<rect x="180" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="197.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">2</text>
+<text x="197.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">4</text>
+<rect x="215" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="232.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">4</text>
+<text x="232.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">5</text>
+<rect x="250" y="150" width="35" height="34" fill="#ddeafe" stroke="#1f1f1f"/>
+<text x="267.5" y="172" text-anchor="middle" font-weight="600" fill="#1f6feb">4</text>
+<text x="267.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">6</text>
+<rect x="285" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="302.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">1</text>
+<text x="302.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">7</text>
+<rect x="320" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="337.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">6</text>
+<text x="337.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">8</text>
+<rect x="355" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="372.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">2</text>
+<text x="372.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">9</text>
+<rect x="390" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="407.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">3</text>
+<text x="407.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">10</text>
+<rect x="425" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="442.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">1</text>
+<text x="442.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">11</text>
+<rect x="460" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="477.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">2</text>
+<text x="477.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">12</text>
+<rect x="495" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="512.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">7</text>
+<text x="512.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">13</text>
+<rect x="530" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="547.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">3</text>
+<text x="547.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">14</text>
+<rect x="565" y="150" width="35" height="34" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="582.5" y="172" text-anchor="middle" font-weight="600" fill="#1f1f1f">2</text>
+<text x="582.5" y="200" text-anchor="middle" fill="#8a8a8a" font-size="11">15</text>
+<path d="M222 92 C 222 120, 267.5 115, 267.5 146" fill="none" stroke="#1f6feb" marker-end="url(#k)"/>
+<text x="40" y="240" fill="#555">register 6 already holds 4, so max(4, 4) leaves it unchanged.</text>
+<text x="40" y="262" fill="#555">estimate ≈ α · m² / Σ 2^(−register)   (harmonic mean across registers)</text>
+</svg>

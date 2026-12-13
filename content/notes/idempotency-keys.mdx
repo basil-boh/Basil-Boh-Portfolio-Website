@@ -1,0 +1,66 @@
+---
+id: BE-08
+title: "Idempotency keys"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 8
+tags: [APIs, payments, reliability]
+excerpt: "Making retries safe: if a payment request is accidentally sent twice, the server recognises it and doesn't charge twice."
+---
+
+A client sends "charge $50" and the request times out. Did it fail before the charge, or after the charge but before the reply came back? The client can't tell. Retrying might charge twice. Not retrying might mean the payment never happened.
+
+Networks lose replies all the time, so this isn't an edge case; it's the normal state of distributed systems. The fix is to make the operation **idempotent**: doing it twice has the same effect as doing it once.
+
+Some operations are naturally idempotent: `SET balance = 100`, `DELETE /orders/42`, `PUT` with a full replacement. "Charge $50" and "create an order" are not. Idempotency keys make them safe anyway.
+
+## How it works
+
+1. The client generates a unique key (a random UUID) **once per logical operation** and sends it with the request, typically in an `Idempotency-Key` header.
+2. The server checks whether it has seen that key before.
+   - **New key:** do the work, then store the key alongside the response.
+   - **Seen key, finished:** don't do anything; return the stored response.
+   - **Seen key, still running:** return a conflict (e.g. 409) so the client waits and retries, rather than starting a second copy.
+3. On a timeout, the client retries with the **same** key.
+
+![A sequence diagram. The client posts a payment with idempotency key 7f3a; the server charges $50 and stores the response, but the 200 OK reply is lost. The client retries with the same key; the server finds the stored response and returns it without charging again.](/notes/idempotency-keys.svg)
+
+```python
+def create_payment(req):
+    key = req.headers["Idempotency-Key"]
+    with db.transaction():
+        row = db.query(
+            "INSERT INTO idempotency (key, request_hash, status) "
+            "VALUES (%s, %s, 'started') "
+            "ON CONFLICT (key) DO NOTHING RETURNING key",
+            key, hash_body(req.body))
+        if row is None:                                   # seen before
+            prev = db.get("SELECT * FROM idempotency WHERE key = %s", key)
+            if prev.request_hash != hash_body(req.body):
+                return 422, "key reused with a different request"
+            if prev.status == "started":
+                return 409, "still processing"
+            return prev.response_code, prev.response_body
+
+    result = charge_card(req.body, idempotency_key=key)   # pass it downstream too
+    db.execute(
+        "UPDATE idempotency SET status='done', response_code=%s, response_body=%s "
+        "WHERE key = %s", 200, result, key)
+    return 200, result
+```
+
+## Details that matter
+
+- **The uniqueness check must be atomic.** Two retries can arrive at the same moment. A unique constraint on the key column (as above), not a "check, then insert" in application code, is what stops both from charging.
+- **Bind the key to the request.** Store a hash of the request body and reject a reused key with different contents. Otherwise a client bug could make "pay $50" return the stored result of "pay $5".
+- **Pass it downstream.** If your server calls a payment provider, send an idempotency key there too, or a crash between "card charged" and "response saved" still causes a double charge on retry.
+- **Expire old keys.** Stripe keeps them for 24 hours. Retries come within minutes, so you don't need them forever.
+- **Generate the key before the first attempt**, never per attempt. A new key on each retry defeats the point.
+
+## The same idea elsewhere
+
+Message queues usually deliver **at least once**, so consumers see duplicates. The fix is identical: give each message an ID and have the consumer record which IDs it has processed, in the same transaction as its side effects. That's how you get "effectively exactly once" out of at-least-once delivery.
+
+## Where you'll see it
+
+Stripe, Adyen and PayPal APIs, AWS APIs (`ClientToken` and `ClientRequestToken` parameters), Kafka's idempotent producer, and any well-designed "create" endpoint that a mobile app might retry on a flaky connection.

@@ -1,0 +1,61 @@
+---
+id: BE-01
+title: "Consistent hashing"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 1
+tags: [distributed systems, sharding, caching]
+excerpt: "Spreading data across servers so that adding or removing one only moves a small slice of the keys."
+---
+
+You have N cache servers and want each key to live on exactly one of them. The obvious approach is `server = hash(key) % N`. It spreads keys evenly, until N changes. Add one server and almost **every** key now maps somewhere different, so the whole cache effectively empties at once and your database takes the full load.
+
+Consistent hashing fixes that: when a server joins or leaves, only about **1/N** of the keys move.
+
+## The ring
+
+Picture the hash space (say 0 to 2³² − 1) bent into a circle.
+
+1. Hash each **server** (by its name or IP) to a point on the ring.
+2. Hash each **key** to a point on the ring.
+3. A key belongs to the first server you hit walking **clockwise** from it.
+
+![Two rings. Left: servers A, B and C on a ring, with keys k1 to k6 coloured by the next server clockwise. Right: server D is added at 140 degrees and only key k2 changes owner, moving from B to D.](/notes/consistent-hashing.svg)
+
+When D joins, it only takes keys from the arc between the previous server and itself. When a server dies, its keys fall through to the next server clockwise. Nothing else moves.
+
+```python
+import bisect, hashlib
+
+def h(s):
+    return int.from_bytes(hashlib.md5(s.encode()).digest()[:8], "big")
+
+class Ring:
+    def __init__(self, nodes, vnodes=100):
+        self.points = []                         # sorted (hash, node)
+        for n in nodes:
+            for i in range(vnodes):
+                self.points.append((h(f"{n}#{i}"), n))
+        self.points.sort()
+        self.hashes = [p[0] for p in self.points]
+
+    def node_for(self, key):
+        i = bisect.bisect(self.hashes, h(key)) % len(self.points)
+        return self.points[i][1]
+```
+
+Finding the owner is a binary search over the server positions: O(log S).
+
+## Virtual nodes
+
+With only a few servers, their random positions leave some arcs much bigger than others, so the load is lopsided. The fix (that `vnodes` loop above) is to place each server at **many** points on the ring, often 100 to 200. Arcs average out, and when a server leaves, its load spreads across all the others instead of dumping onto one neighbour. Giving bigger machines more virtual nodes also lets you weight capacity.
+
+## Variations
+
+- **Replication:** store each key on the next R distinct servers clockwise. That's how Dynamo-style databases place replicas.
+- **Rendezvous (highest-random-weight) hashing:** for each key, score every server with hash(key, server) and pick the highest. Same minimal-movement property, no ring, but O(N) per lookup.
+- **Jump consistent hash:** a few lines of arithmetic, no memory, perfectly even, but only works when servers are numbered 0..N−1 and you only add or remove at the end.
+
+## Where you'll see it
+
+Amazon's Dynamo paper, Cassandra and Riak data placement, memcached client libraries (the "ketama" algorithm), load balancers that want the same user to stick to the same backend, and CDNs choosing which edge cache holds an object.

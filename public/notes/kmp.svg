@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+<rect width="640" height="330" fill="#fff"/>
+<text x="40" y="28" font-weight="600">1. Prefix table for the pattern</text>
+<text x="106" y="66" text-anchor="end" fill="#555">pattern</text>
+<rect x="120" y="44" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="137.0" y="65" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<text x="137.0" y="38" text-anchor="middle" font-size="10" fill="#8a8a8a">0</text>
+<rect x="154" y="44" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="171.0" y="65" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<text x="171.0" y="38" text-anchor="middle" font-size="10" fill="#8a8a8a">1</text>
+<rect x="188" y="44" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="205.0" y="65" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<text x="205.0" y="38" text-anchor="middle" font-size="10" fill="#8a8a8a">2</text>
+<rect x="222" y="44" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="239.0" y="65" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<text x="239.0" y="38" text-anchor="middle" font-size="10" fill="#8a8a8a">3</text>
+<rect x="256" y="44" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="273.0" y="65" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">C</text>
+<text x="273.0" y="38" text-anchor="middle" font-size="10" fill="#8a8a8a">4</text>
+<text x="137.0" y="96" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb">0</text>
+<text x="171.0" y="96" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb">0</text>
+<text x="205.0" y="96" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb">1</text>
+<text x="239.0" y="96" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb">2</text>
+<text x="273.0" y="96" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb">0</text>
+<text x="106" y="96" text-anchor="end" fill="#1f6feb">lps</text>
+<text x="324" y="66" fill="#555" font-size="12">lps[i] = longest proper prefix of P[0..i]</text>
+<text x="324" y="84" fill="#555" font-size="12">that is also a suffix of it ("AB" in "ABAB")</text>
+<text x="40" y="135" font-weight="600">2. Mismatch, then slide using the table</text>
+<text x="106" y="182" text-anchor="end" fill="#555">text</text>
+<rect x="120" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="137.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<text x="137.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">0</text>
+<rect x="154" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="171.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<text x="171.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">1</text>
+<rect x="188" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="205.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<text x="205.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">2</text>
+<rect x="222" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="239.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<text x="239.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">3</text>
+<rect x="256" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="273.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<text x="273.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">4</text>
+<rect x="290" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="307.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<text x="307.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">5</text>
+<rect x="324" y="160" width="34" height="32" fill="#fff" stroke="#1f1f1f"/>
+<text x="341.0" y="181" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">C</text>
+<text x="341.0" y="154" text-anchor="middle" font-size="10" fill="#8a8a8a">6</text>
+<text x="106" y="222" text-anchor="end" fill="#555">try 1</text>
+<rect x="120" y="200" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="137.0" y="221" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<rect x="154" y="200" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="171.0" y="221" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<rect x="188" y="200" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="205.0" y="221" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<rect x="222" y="200" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="239.0" y="221" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<rect x="256" y="200" width="34" height="32" fill="#fde2e2" stroke="#1f1f1f"/>
+<text x="273.0" y="221" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">C</text>
+<text x="106" y="266" text-anchor="end" fill="#555">try 2</text>
+<rect x="188" y="244" width="34" height="32" fill="#ddeafe" stroke="#1f1f1f"/>
+<text x="205.0" y="265" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<rect x="222" y="244" width="34" height="32" fill="#ddeafe" stroke="#1f1f1f"/>
+<text x="239.0" y="265" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<rect x="256" y="244" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="273.0" y="265" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">A</text>
+<rect x="290" y="244" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="307.0" y="265" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">B</text>
+<rect x="324" y="244" width="34" height="32" fill="#dcf3e1" stroke="#1f1f1f"/>
+<text x="341.0" y="265" text-anchor="middle" font-family="Menlo, monospace" font-weight="600">C</text>
+<text x="382" y="222" fill="#cf222e" font-size="12">A ≠ C at text[4]; lps[3] = 2</text>
+<text x="382" y="266" fill="#1f6feb" font-size="12">first 2 already known to match</text>
+<text x="40" y="310" fill="#555">The text pointer never moves backwards, so the whole search is O(n + m).</text>
+</svg>

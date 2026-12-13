@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="330" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker></defs>
+<text x="20" y="26" font-weight="600" font-size="13">Input splits</text>
+<text x="150" y="26" font-weight="600" font-size="13">Map</text>
+<text x="295" y="26" font-weight="600" font-size="13">Shuffle (group by key)</text>
+<text x="470" y="26" font-weight="600" font-size="13">Reduce</text>
+<rect x="20" y="63" width="110" height="26" rx="4" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="28" y="80" font-family="Menlo, monospace">the cat sat</text>
+<rect x="150" y="45" width="105" height="60" rx="4" fill="#ddeafe" stroke="#1f6feb"/>
+<text x="158" y="62" font-family="Menlo, monospace">(the,1)</text>
+<text x="158" y="77" font-family="Menlo, monospace">(cat,1)</text>
+<text x="158" y="92" font-family="Menlo, monospace">(sat,1)</text>
+<line x1="130" y1="76" x2="148" y2="76" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="20" y="158" width="110" height="26" rx="4" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="28" y="175" font-family="Menlo, monospace">the dog sat</text>
+<rect x="150" y="140" width="105" height="60" rx="4" fill="#ddeafe" stroke="#1f6feb"/>
+<text x="158" y="157" font-family="Menlo, monospace">(the,1)</text>
+<text x="158" y="172" font-family="Menlo, monospace">(dog,1)</text>
+<text x="158" y="187" font-family="Menlo, monospace">(sat,1)</text>
+<line x1="130" y1="171" x2="148" y2="171" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="20" y="253" width="110" height="26" rx="4" fill="#f4f4f4" stroke="#1f1f1f"/>
+<text x="28" y="270" font-family="Menlo, monospace">the cat ran</text>
+<rect x="150" y="235" width="105" height="60" rx="4" fill="#ddeafe" stroke="#1f6feb"/>
+<text x="158" y="252" font-family="Menlo, monospace">(the,1)</text>
+<text x="158" y="267" font-family="Menlo, monospace">(cat,1)</text>
+<text x="158" y="282" font-family="Menlo, monospace">(ran,1)</text>
+<line x1="130" y1="266" x2="148" y2="266" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="295" y="45" width="140" height="26" rx="4" fill="#fff" stroke="#1f1f1f"/>
+<text x="303" y="62" font-family="Menlo, monospace">cat → [1,1]</text>
+<line x1="257" y1="75" x2="293" y2="58" stroke="#c8c8c8"/>
+<line x1="257" y1="265" x2="293" y2="58" stroke="#c8c8c8"/>
+<rect x="470" y="45" width="110" height="26" rx="4" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="478" y="62" font-family="Menlo, monospace">(cat, 2)</text>
+<line x1="435" y1="58" x2="468" y2="58" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="295" y="97" width="140" height="26" rx="4" fill="#fff" stroke="#1f1f1f"/>
+<text x="303" y="114" font-family="Menlo, monospace">dog → [1]</text>
+<line x1="257" y1="170" x2="293" y2="110" stroke="#c8c8c8"/>
+<rect x="470" y="97" width="110" height="26" rx="4" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="478" y="114" font-family="Menlo, monospace">(dog, 1)</text>
+<line x1="435" y1="110" x2="468" y2="110" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="295" y="149" width="140" height="26" rx="4" fill="#fff" stroke="#1f1f1f"/>
+<text x="303" y="166" font-family="Menlo, monospace">ran → [1]</text>
+<line x1="257" y1="265" x2="293" y2="162" stroke="#c8c8c8"/>
+<rect x="470" y="149" width="110" height="26" rx="4" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="478" y="166" font-family="Menlo, monospace">(ran, 1)</text>
+<line x1="435" y1="162" x2="468" y2="162" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="295" y="201" width="140" height="26" rx="4" fill="#fff" stroke="#1f1f1f"/>
+<text x="303" y="218" font-family="Menlo, monospace">sat → [1,1]</text>
+<line x1="257" y1="75" x2="293" y2="214" stroke="#c8c8c8"/>
+<line x1="257" y1="170" x2="293" y2="214" stroke="#c8c8c8"/>
+<rect x="470" y="201" width="110" height="26" rx="4" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="478" y="218" font-family="Menlo, monospace">(sat, 2)</text>
+<line x1="435" y1="214" x2="468" y2="214" stroke="#8a8a8a" marker-end="url(#k)"/>
+<rect x="295" y="253" width="140" height="26" rx="4" fill="#fff" stroke="#1f1f1f"/>
+<text x="303" y="270" font-family="Menlo, monospace">the → [1,1,1]</text>
+<line x1="257" y1="75" x2="293" y2="266" stroke="#c8c8c8"/>
+<line x1="257" y1="170" x2="293" y2="266" stroke="#c8c8c8"/>
+<line x1="257" y1="265" x2="293" y2="266" stroke="#c8c8c8"/>
+<rect x="470" y="253" width="110" height="26" rx="4" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="478" y="270" font-family="Menlo, monospace">(the, 3)</text>
+<line x1="435" y1="266" x2="468" y2="266" stroke="#8a8a8a" marker-end="url(#k)"/>
+<text x="20" y="318" fill="#555" font-size="12">map and reduce run in parallel on many machines; the framework does the shuffle, retries and data movement.</text>
+</svg>

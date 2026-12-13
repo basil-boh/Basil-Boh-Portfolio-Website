@@ -1,0 +1,40 @@
+---
+id: BE-07
+title: "CAP theorem"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 7
+tags: [distributed systems, consistency]
+excerpt: "When the network splits, a distributed system has to choose between giving correct answers and giving any answer at all."
+---
+
+The CAP theorem is about what a replicated data store can promise when its machines can't talk to each other. It names three properties:
+
+- **Consistency (C)**: every read sees the most recent write. The system behaves as if there's one copy of the data. (This is *linearizability*, which is stricter than the "C" in ACID.)
+- **Availability (A)**: every request to a working node gets a real response, not an error or an endless wait.
+- **Partition tolerance (P)**: the system keeps going even when messages between nodes are lost.
+
+It's usually quoted as "pick two of three". That's misleading.
+
+## What it actually says
+
+Networks *will* partition: a switch dies, a cable gets cut, a garbage-collection pause makes a node look dead. You can't opt out of P. So the real statement is: **while a partition is happening, you must give up either C or A.**
+
+![Two nodes separated by a network partition. A client writes x = 2 on Node 1, and another reads from Node 2. A CP system refuses the read so nobody sees stale data; an AP system returns the old value x = 1 and reconciles later.](/notes/cap-theorem.svg)
+
+- **CP**: the side that can't confirm it has the latest data stops answering (or answers only with errors). You never read stale data, but some users see failures. Consensus systems like Raft work this way: the minority side of a split can't elect a leader, so it can't accept writes.
+- **AP**: every node keeps answering with what it has, and the sides sort out their differences once the network heals, using last-write-wins, version vectors or CRDTs. Users always get a response, possibly an outdated one.
+
+When there's no partition, you can have both C and A.
+
+## The more useful version: PACELC
+
+CAP only covers the failure case. **PACELC** adds what happens normally: if there's a **P**artition, choose **A** or **C**; **E**lse, choose between **L**atency and **C**onsistency. Even when everything is healthy, keeping replicas strongly consistent means waiting for other machines (often in other regions) on every write. Many systems pick lower latency and weaker consistency day to day, and that's the trade-off you'll feel far more often than partitions.
+
+## In practice it's a dial, per operation
+
+- DynamoDB reads are eventually consistent by default, and you can ask for a strongly consistent read for a particular call.
+- Cassandra lets you choose a consistency level per query. With 3 replicas, writing and reading at `QUORUM` (2 of 3) means every read overlaps the latest write, because 2 + 2 > 3.
+- A bank ledger should be CP. A "likes" counter, a shopping cart or a news feed can be AP and nobody minds.
+
+So the real design question isn't "is our database CP or AP?" It's "for this piece of data, is a stale answer worse than no answer?"

@@ -1,0 +1,56 @@
+---
+id: BE-03
+title: "Merkle trees"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 3
+tags: [hashing, distributed systems, integrity]
+excerpt: "Checking whether large datasets match across machines by comparing one hash, then finding exactly which parts differ."
+---
+
+Two servers each hold a copy of a million records. Are the copies the same? Sending all the data over to compare is expensive. Comparing a single hash of everything is cheap, but if the hashes differ it only tells you *something* is different, not what.
+
+A Merkle tree gives you both: one hash to compare, and a fast way to narrow down to exactly what differs.
+
+## How it's built
+
+1. Split the data into blocks and hash each block. Those are the leaves.
+2. Hash each pair of leaf hashes together to make the level above.
+3. Keep going until one hash is left: the **root**.
+
+Any change to any block changes its leaf hash, which changes every hash on the path to the root.
+
+![A Merkle tree over four blocks. Each leaf is the hash of a block, each parent is the hash of its two children, and the root covers everything. Block 3 differs, so H3, H34 and the root differ, while H12 still matches.](/notes/merkle-trees.svg)
+
+```python
+import hashlib
+
+def H(b: bytes) -> bytes:
+    return hashlib.sha256(b).digest()
+
+def merkle_levels(blocks):
+    level = [H(b) for b in blocks]
+    levels = [level]
+    while len(level) > 1:
+        if len(level) % 2:
+            level = level + [level[-1]]          # duplicate the odd one out
+        level = [H(level[i] + level[i + 1]) for i in range(0, len(level), 2)]
+        levels.append(level)
+    return levels                                # levels[-1][0] is the root
+```
+
+## Finding differences
+
+Compare the roots. If they match, you're done: everything is identical. If not, compare the two children, and only go down into the side that differs. Matching subtrees get skipped entirely. With a million blocks, a single changed block is found by comparing about 20 pairs of hashes on the way down, instead of a million.
+
+## Proving one item without the rest
+
+A Merkle tree also lets you prove that one block belongs to a dataset when someone only knows the root. You hand over the block plus the sibling hash at each level on its way up (log₂ n hashes in total). They recompute the path and check it lands on the root. Light Bitcoin clients use exactly this to check that a transaction is in a block without downloading the block.
+
+## Where you'll see it
+
+- **Git**: every commit, tree and file is stored by its hash, and a commit's hash covers everything under it. That's why the same hash means the same snapshot, and why history can't be quietly rewritten.
+- **Database repair**: Cassandra and Dynamo-style stores build Merkle trees over key ranges so replicas can find and fix only the rows that drifted apart (anti-entropy).
+- **Blockchains**: Bitcoin and Ethereum block headers store Merkle roots of their transactions.
+- **Sync and storage**: IPFS, ZFS checksums, and tools that sync large files by only shipping the blocks that changed.
+- **Certificate Transparency** logs, which use them to prove a certificate was logged.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="640" height="300" fill="#fff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+  <g stroke="#1f1f1f" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M150 105 Q215 60 268 70"/>
+    <path d="M160 135 L288 205"/>
+    <path d="M330 92 L338 170"/>
+    <path d="M300 215 Q200 210 150 145"/>
+    <path d="M480 225 L388 222"/>
+  </g>
+  <circle cx="120" cy="120" r="44" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/>
+  <circle cx="320" cy="62" r="30" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/>
+  <circle cx="345" cy="222" r="45" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/>
+  <circle cx="510" cy="226" r="18" fill="#f4f4f4" stroke="#8a8a8a" stroke-width="1.5"/>
+  <g text-anchor="middle" font-weight="600"><text x="120" y="117">A</text><text x="320" y="59">B</text><text x="345" y="219">C</text><text x="510" y="230">D</text></g>
+  <g text-anchor="middle" fill="#555"><text x="120" y="135">0.373</text><text x="320" y="77">0.196</text><text x="345" y="237">0.394</text><text x="510" y="262">0.038</text></g>
+  <text x="430" y="70" fill="#555">circle size = PageRank</text>
+  <text x="430" y="90" fill="#555">damping d = 0.85</text>
+  <text x="430" y="110" fill="#555">D has no inbound links,</text>
+  <text x="430" y="128" fill="#555">so it only gets the (1 − d)/N floor</text>
+</svg>

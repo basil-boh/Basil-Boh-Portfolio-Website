@@ -1,0 +1,53 @@
+---
+id: BE-06
+title: "Gossip protocols"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 6
+tags: [distributed systems, membership]
+excerpt: "Spreading information across a cluster the way rumours spread: everyone tells a few random peers, and soon everyone knows."
+---
+
+In a cluster of thousands of machines, how does every node learn that a new node joined, or that one died? A central registry that everyone polls becomes a bottleneck and a single point of failure. Having every node message every other node is N² traffic.
+
+Gossip takes a cue from how rumours (or infections) spread. Every so often, each node picks a few **random** peers and swaps what it knows with them. No one is in charge, but information still reaches everyone, quickly.
+
+## How fast it spreads
+
+If each informed node tells one new node per round, the number of informed nodes roughly doubles every round. Reaching N nodes takes about **log₂ N rounds**: 10 rounds for a thousand nodes, 20 for a million.
+
+![Eight nodes over four rounds. At the start one node knows. After round 1 two know, after round 2 four, and after round 3 all eight, because every informed node tells one random peer each round.](/notes/gossip-protocols.svg)
+
+Each node only sends a constant number of messages per round, so the load per node stays flat as the cluster grows. And because peers are random, there's no fixed path for a failure to cut. The message routes around dead nodes on its own.
+
+## A basic round
+
+```python
+import random
+
+def gossip_round(me, peers, state, fanout=3):
+    for peer in random.sample(peers, min(fanout, len(peers))):
+        theirs = peer.exchange(state)       # send ours, get theirs back
+        for key, (version, value) in theirs.items():
+            if key not in state or state[key][0] < version:
+                state[key] = (version, value)   # keep the newer version
+```
+
+Versions (or timestamps, or vector clocks) let a node tell newer information from stale information, so old news doesn't overwrite fresh news. "Exchange both ways" (push-pull) converges faster than push alone.
+
+## Failure detection
+
+Gossip is often used to answer "who's alive?":
+
+- Each node keeps a **heartbeat counter** that it increments, and gossips everyone's counters. If a node's counter hasn't gone up in a while, it's suspected dead.
+- **SWIM** (used by HashiCorp's Serf, and therefore Consul) adds direct checks: ping a random node; if it doesn't answer, ask k other nodes to ping it too before declaring it dead. That avoids false alarms from one bad network link, and the verdict is then gossiped out.
+
+## Trade-offs
+
+- It's **eventually** consistent. For a few rounds, different nodes have different views. Fine for membership and metrics, not for "who holds the lock" (use consensus like Raft for that).
+- Messages are redundant on purpose. Many nodes hear the same news several times, which is the price of not needing coordination.
+- Convergence is probabilistic: very likely fast, not guaranteed by a deadline.
+
+## Where you'll see it
+
+Cassandra and ScyllaDB (cluster membership and schema), Consul and Nomad (Serf/SWIM), Redis Cluster's node bus, Amazon's Dynamo, and blockchain networks broadcasting transactions between peers.

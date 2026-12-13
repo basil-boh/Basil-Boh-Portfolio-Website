@@ -1,0 +1,67 @@
+---
+id: DSA-02
+title: "Bloom filters"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 2
+tags: [probabilistic, hashing]
+excerpt: "Checking whether an item might be in a set, using a few bits per item and accepting the occasional false positive."
+---
+
+A Bloom filter answers "have I seen this before?" using a tiny, fixed amount of memory. The catch is in the wording of the answer: it says either **definitely not** or **probably yes**. It never gives a false negative, but it can give a false positive.
+
+That trade is worth it whenever the real check is expensive (a disk read, a network call) and most lookups are for things that aren't there.
+
+## How it works
+
+You keep an array of m bits, all 0, and k independent hash functions that each map an item to one of the m positions.
+
+- **Add** an item: hash it k times and set those k bits to 1.
+- **Check** an item: hash it k times. If any of those bits is 0, the item was never added. If all are 1, it *probably* was.
+
+![A 16-bit array. Adding "cat" sets bits 2, 7, 13; adding "dog" sets 4, 7, 11. Checking "fox" hits bit 9, which is 0, so it is definitely absent. Checking "owl" hits 4, 11, 13, all set by other words, so it is a false positive.](/notes/bloom-filters.svg)
+
+The false positive in the picture is the whole story: "owl" was never added, but other items happened to set all of its bits.
+
+```python
+import hashlib
+
+class Bloom:
+    def __init__(self, m, k):
+        self.m, self.k = m, k
+        self.bits = bytearray(m)
+
+    def _positions(self, item):
+        for i in range(self.k):
+            h = hashlib.sha256(f"{i}:{item}".encode()).digest()
+            yield int.from_bytes(h[:8], "big") % self.m
+
+    def add(self, item):
+        for p in self._positions(item):
+            self.bits[p] = 1
+
+    def might_contain(self, item):
+        return all(self.bits[p] for p in self._positions(item))
+```
+
+(A real one packs bits and uses two cheap hashes combined as `h1 + i·h2` instead of k separate ones.)
+
+## Sizing it
+
+With n items, m bits and k hashes, the false positive rate is about:
+
+```
+p ≈ (1 − e^(−k·n/m))^k        best k = (m/n) · ln 2
+```
+
+In practice: about **10 bits per item gives ~1%** false positives, and every extra ~5 bits per item cuts that by 10×. Memory doesn't depend on how big the items are.
+
+## Limits
+
+- You can't delete. Clearing a bit might remove other items too. (A *counting* Bloom filter stores small counters instead of bits to allow it.)
+- You can't list what's inside.
+- If you add far more items than you sized for, it fills with 1s and says "maybe" to everything.
+
+## Where you'll see it
+
+LSM-tree databases like RocksDB, Cassandra and HBase keep one per on-disk file so a read can skip files that can't contain the key. CDNs use them to avoid caching one-hit wonders, and Postgres has a `bloom` index type.

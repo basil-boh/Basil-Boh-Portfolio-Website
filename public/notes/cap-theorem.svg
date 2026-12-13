@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="320" fill="#fff"/>
+  <text x="20" y="24" font-weight="600" font-size="13">The choice only bites during a partition</text>
+  <rect x="20" y="50" width="90" height="44" rx="5" fill="#fff" stroke="#1f1f1f"/><text x="65" y="77" text-anchor="middle" font-weight="600">Node 1</text>
+  <rect x="230" y="50" width="90" height="44" rx="5" fill="#fff" stroke="#1f1f1f"/><text x="275" y="77" text-anchor="middle" font-weight="600">Node 2</text>
+  <line x1="110" y1="72" x2="230" y2="72" stroke="#8a8a8a" stroke-dasharray="5 4"/>
+  <path d="M160 58 L180 86 M180 58 L160 86" stroke="#cf222e" stroke-width="3"/>
+  <text x="170" y="112" text-anchor="middle" fill="#cf222e">network partition</text>
+  <text x="20" y="140" fill="#555">A client writes x = 2 on Node 1. Another client reads x from Node 2.</text>
+  <text x="20" y="158" fill="#555">Node 2 can't reach Node 1. What should it do?</text>
+  <rect x="20" y="180" width="290" height="120" rx="6" fill="#ddeafe" stroke="#1f6feb"/>
+  <text x="34" y="204" font-weight="600" fill="#1f6feb" font-size="13">CP: refuse (stay consistent)</text>
+  <text x="34" y="226">Return an error or wait. No one ever reads</text>
+  <text x="34" y="243">a stale value, but this side is unavailable.</text>
+  <text x="34" y="270" fill="#555">etcd, ZooKeeper, Consul, HBase, Spanner,</text>
+  <text x="34" y="287" fill="#555">most SQL primaries with sync replication</text>
+  <rect x="330" y="180" width="290" height="120" rx="6" fill="#dcf3e1" stroke="#1a7f37"/>
+  <text x="344" y="204" font-weight="600" fill="#1a7f37" font-size="13">AP: answer anyway (stay available)</text>
+  <text x="344" y="226">Return the old value x = 1. Always answers,</text>
+  <text x="344" y="243">but may be stale; reconcile after healing.</text>
+  <text x="344" y="270" fill="#555">Cassandra, DynamoDB (default reads),</text>
+  <text x="344" y="287" fill="#555">Riak, CouchDB, DNS, CRDT-based apps</text>
+  <text x="380" y="60" fill="#555">P isn't optional: networks</text>
+  <text x="380" y="78" fill="#555">do partition. So the real</text>
+  <text x="380" y="96" fill="#555">question is C or A while</text>
+  <text x="380" y="114" fill="#555">one is happening.</text>
+</svg>

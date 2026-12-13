@@ -1,0 +1,57 @@
+---
+id: DSA-01
+title: "PageRank"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 1
+tags: [graphs, ranking]
+excerpt: "Ranking nodes in a graph by who links to them, and who links to those."
+---
+
+PageRank scores every node in a directed graph by how important the nodes pointing at it are. It was built to rank web pages, but it works on any graph where an edge means "this one vouches for that one": citations, follows, imports between packages.
+
+## The idea
+
+A link is a vote, but votes are not equal. A link from an important page is worth more than a link from a page nobody links to. And a page that links to 100 others splits its vote 100 ways.
+
+Another way to see it: a "random surfer" clicks links forever. Most of the time they follow a random outgoing link; with probability 1 − d they get bored and jump to a random page. A node's PageRank is the fraction of time the surfer spends there.
+
+![Four nodes A, B, C, D with links A→B, A→C, B→C, C→A, D→C. C and A end up with the highest scores; D has none inbound.](/notes/pagerank.svg)
+
+## The formula
+
+For N pages and damping factor d (usually 0.85):
+
+```
+PR(p) = (1 − d) / N  +  d × Σ  PR(q) / outlinks(q)
+                           q → p
+```
+
+The scores depend on each other, so you solve it by iterating: start everyone at 1/N and apply the formula until the numbers stop moving. On real graphs that's usually a few dozen rounds.
+
+```python
+def pagerank(links, d=0.85, rounds=50):
+    nodes = list(links)
+    n = len(nodes)
+    pr = {v: 1 / n for v in nodes}
+    for _ in range(rounds):
+        nxt = {v: (1 - d) / n for v in nodes}
+        for v, outs in links.items():
+            for w in outs:
+                nxt[w] += d * pr[v] / len(outs)
+        pr = nxt
+    return pr
+
+pagerank({"A": "BC", "B": "C", "C": "A", "D": "C"})
+# ≈ {'A': 0.373, 'B': 0.196, 'C': 0.394, 'D': 0.038}
+```
+
+## Things that trip you up
+
+- **Dangling nodes** (no outgoing links) leak score out of the system. The usual fix is to treat them as linking to every node.
+- **Spider traps**, groups of nodes that only link to each other, soak up all the score. The (1 − d) random jump is what stops this.
+- Cost per round is O(V + E), so it scales to huge graphs when you run it as a sparse matrix–vector multiply.
+
+## Where you'll see it
+
+Google's original ranking, "who to follow" suggestions, ranking influential papers, finding critical services in a dependency graph, and TextRank, which uses the same idea to pick key sentences out of a document.

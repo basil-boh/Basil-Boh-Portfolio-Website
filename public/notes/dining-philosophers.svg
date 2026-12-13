@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="320" fill="#fff"/>
+<defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<circle cx="170" cy="160" r="62" fill="#f4f4f4" stroke="#c8c8c8"/>
+<text x="170" y="26" text-anchor="middle" font-weight="600" font-size="13">Deadlock</text>
+<line x1="198.21369211003872" y1="121.16718427000252" x2="187.6335575687742" y2="135.72949016875157" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="178.8167787843871" y="151.86474508437578" text-anchor="middle" font-size="10" fill="#8a8a8a">f0</text>
+<line x1="215.65071278216737" y1="174.83281572999746" x2="198.5316954888546" y2="169.27050983124843" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="184.2658477444273" y="168.63525491562422" text-anchor="middle" font-size="10" fill="#8a8a8a">f1</text>
+<line x1="170.0" y1="208.0" x2="170.0" y2="190.0" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="170.0" y="179.0" text-anchor="middle" font-size="10" fill="#8a8a8a">f2</text>
+<line x1="124.34928721783263" y1="174.8328157299975" x2="141.4683045111454" y2="169.27050983124843" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="155.7341522555727" y="168.63525491562422" text-anchor="middle" font-size="10" fill="#8a8a8a">f3</text>
+<line x1="141.78630788996128" y1="121.16718427000254" x2="152.3664424312258" y2="135.72949016875157" stroke="#1f1f1f" stroke-width="4" stroke-linecap="round"/>
+<text x="161.1832212156129" y="151.86474508437578" text-anchor="middle" font-size="10" fill="#8a8a8a">f4</text>
+<circle cx="170.0" cy="60.0" r="20" fill="#fde2e2" stroke="#cf222e"/><text x="170.0" y="64.0" text-anchor="middle" font-weight="600">P0</text>
+<line x1="159.17166494135952" y1="77.99297529198041" x2="139.14656588279112" y2="111.26781492605429" stroke="#cf222e" stroke-dasharray="3 3" marker-end="url(#r)"/>
+<circle cx="265.10565162951536" cy="129.09830056250527" r="20" fill="#fde2e2" stroke="#cf222e"/><text x="265.10565162951536" y="133.09830056250527" text-anchor="middle" font-weight="600">P1</text>
+<line x1="244.64717567663376" y1="124.36007708894846" x2="206.8128266908321" y2="115.5975670718709" stroke="#cf222e" stroke-dasharray="3 3" marker-end="url(#r)"/>
+<circle cx="228.77852522924732" cy="240.90169943749476" r="20" fill="#fde2e2" stroke="#cf222e"/><text x="228.77852522924732" y="244.90169943749476" text-anchor="middle" font-weight="600">P2</text>
+<line x1="226.96282679098456" y1="219.98034099256364" x2="223.60501223410247" y2="181.2899723411744" stroke="#cf222e" stroke-dasharray="3 3" marker-end="url(#r)"/>
+<circle cx="111.2214747707527" cy="240.90169943749476" r="20" fill="#fde2e2" stroke="#cf222e"/><text x="111.2214747707527" y="244.90169943749476" text-anchor="middle" font-weight="600">P3</text>
+<line x1="130.55778737546783" y1="232.7098123012645" x2="166.31689283719712" y2="217.56035945452004" stroke="#cf222e" stroke-dasharray="3 3" marker-end="url(#r)"/>
+<circle cx="74.89434837048464" cy="129.09830056250527" r="20" fill="#fde2e2" stroke="#cf222e"/><text x="74.89434837048464" y="133.09830056250527" text-anchor="middle" font-weight="600">P4</text>
+<line x1="88.66054521555435" y1="144.95679432524304" x2="114.11870235507716" y2="174.28428620638036" stroke="#cf222e" stroke-dasharray="3 3" marker-end="url(#r)"/>
+<text x="40" y="300" fill="#cf222e">each holds the fork on one side and waits</text>
+<text x="40" y="316" fill="#cf222e">for the other: a cycle, so nobody eats</text>
+<text x="340" y="26" font-weight="600" font-size="13">The four conditions for deadlock</text>
+<text x="340" y="56" font-weight="600">1. Mutual exclusion</text><text x="340" y="73" fill="#555">a fork is held by one person at a time</text>
+<text x="340" y="98" font-weight="600">2. Hold and wait</text><text x="340" y="115" fill="#555">holding one fork while waiting for another</text>
+<text x="340" y="140" font-weight="600">3. No preemption</text><text x="340" y="157" fill="#555">nobody can take a fork from someone else</text>
+<text x="340" y="182" font-weight="600">4. Circular wait</text><text x="340" y="199" fill="#555">P0 waits on P4, P4 on P3, … P1 on P0</text>
+<rect x="332" y="225" width="290" height="62" rx="6" fill="#dcf3e1" stroke="#1a7f37"/>
+<text x="340" y="246" fill="#1a7f37" font-weight="600">Break any one and deadlock is impossible.</text>
+<text x="340" y="264" fill="#1a7f37">Easiest: number the forks and always pick</text>
+<text x="340" y="280" fill="#1a7f37">up the lower-numbered one first.</text>
+</svg>

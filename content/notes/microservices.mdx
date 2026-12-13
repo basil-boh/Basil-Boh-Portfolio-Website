@@ -1,0 +1,42 @@
+---
+id: SD-02
+title: "Microservices"
+date: "2026.12"
+sections: ["System design"]
+order: 2
+tags: [architecture, system design]
+excerpt: "Splitting a system into small services that each own their data and deploy independently, and paying for it in network calls."
+---
+
+**Microservices** split an application into small services, each responsible for one business capability (users, orders, payments), each with **its own database**, deployed and scaled on its own, and usually owned by one team. They talk over the network, through HTTP/gRPC APIs or messages.
+
+The main reason to do this is organisational, not technical: it lets many teams ship independently without stepping on each other.
+
+![Clients go through an API gateway to Users, Orders and Payments services, owned by different teams in different languages. Each has its own database, and Orders calls Payments over the network.](/notes/microservices.svg)
+
+## What you get
+
+- **Independent deploys.** The payments team can ship ten times a day without coordinating with anyone.
+- **Independent scaling.** Run 30 copies of search and 2 of admin.
+- **Fault isolation**, if done well: recommendations going down shouldn't stop checkout.
+- **Freedom per service** to pick the right language, database or library.
+- **Clear ownership.** A service and its data belong to one team.
+
+## What you pay
+
+- **Every call can fail.** A function call that used to take nanoseconds is now a network request that can be slow, time out, or fail halfway. You need timeouts, retries with back-off, circuit breakers, and [idempotency](/notes/idempotency-keys) so retries are safe.
+- **No more cross-service transactions.** "Create order and charge card" spans two databases. You use a **saga** instead: a sequence of local steps, each with a compensating action (refund if shipping fails), coordinated by events or an orchestrator. Data is only *eventually* consistent.
+- **Latency adds up.** A request that fans out through five services in sequence pays five network hops, and its p99 is worse than any one service's.
+- **Operational load.** Service discovery, config, secrets, CI/CD per service, versioned APIs, and **distributed tracing**, because a single user request now leaves logs in a dozen places.
+- **Wrong boundaries are expensive.** If two services constantly change together, or call each other for every request, you've built a *distributed monolith*: all the costs of both, none of the benefits.
+
+## Getting it right
+
+- Draw boundaries around **business capabilities** (domain-driven design's "bounded contexts"), not technical layers. A "database service" is a smell.
+- **Never share databases.** If service B reads service A's tables, they can't change independently.
+- Prefer asynchronous [events](/notes/event-driven) for things that don't need an immediate answer, so a slow service doesn't stall the caller.
+- Have the platform basics (CI/CD, observability, a service template) in place first.
+
+## When to choose it
+
+When you have many teams blocked on each other in one codebase, or parts with genuinely different scaling or reliability needs. For a small team, the overhead usually outweighs the benefit; a well-structured [monolith](/notes/monolith) gets you further. Many companies end up with a mix: a core monolith plus a handful of services split out where it clearly pays.

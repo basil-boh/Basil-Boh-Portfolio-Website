@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+<rect width="640" height="300" fill="#fff"/>
+<rect x="266" y="30" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="284.0" y="50" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">17</text>
+<rect x="302" y="30" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="320.0" y="50" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">35</text>
+<rect x="40" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="58.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">5</text>
+<rect x="76" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="94.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">9</text>
+<rect x="112" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="130.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">12</text>
+<line x1="266" y1="60" x2="94.0" y2="130" stroke="#1f1f1f" stroke-width="1"/>
+<rect x="250" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="268.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">20</text>
+<rect x="286" y="130" width="36" height="30" fill="#ddeafe" stroke="#1f1f1f"/>
+<text x="304.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f6feb" font-weight="600">28</text>
+<line x1="302" y1="60" x2="286.0" y2="130" stroke="#1f6feb" stroke-width="2"/>
+<rect x="440" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="458.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">40</text>
+<rect x="476" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="494.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">52</text>
+<rect x="512" y="130" width="36" height="30" fill="#fff" stroke="#1f1f1f"/>
+<text x="530.0" y="150" text-anchor="middle" font-family="Menlo, monospace" fill="#1f1f1f" font-weight="400">61</text>
+<line x1="338" y1="60" x2="494.0" y2="130" stroke="#1f1f1f" stroke-width="1"/>
+<text x="380" y="50" fill="#555" font-size="12">&lt;17 | 17–35 | &gt;35</text>
+<text x="40" y="200" fill="#1f6feb">search 28: root says 17 ≤ 28 &lt; 35, take the middle child; found in 2 node reads.</text>
+<text x="40" y="225" fill="#555">Each node is one disk page (8 KB in Postgres, 16 KB in InnoDB), so real nodes hold hundreds of keys.</text>
+<text x="40" y="250" fill="#555">With ~500 keys per node, 3 levels cover ~125 million rows: any row in 3–4 page reads.</text>
+<text x="40" y="275" fill="#555">B+ tree variant: rows live only in leaves, and leaves link left-to-right for range scans.</text>
+</svg>

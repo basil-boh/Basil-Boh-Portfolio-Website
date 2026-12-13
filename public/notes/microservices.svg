@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="310" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+  <rect x="20" y="130" width="80" height="40" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="60" y="155" text-anchor="middle" font-weight="600">Clients</text>
+  <line x1="100" y1="150" x2="138" y2="150" stroke="#1f1f1f" marker-end="url(#k)"/>
+  <rect x="140" y="120" width="90" height="60" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="185" y="146" text-anchor="middle" font-weight="600">API</text><text x="185" y="162" text-anchor="middle" font-weight="600">gateway</text>
+  <g stroke="#1f1f1f" marker-end="url(#k)"><line x1="230" y1="135" x2="298" y2="62"/><line x1="230" y1="150" x2="298" y2="150"/><line x1="230" y1="165" x2="298" y2="238"/></g>
+  <g text-anchor="middle">
+    <rect x="300" y="40" width="110" height="44" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="355" y="60" font-weight="600">Users</text><text x="355" y="76" font-size="11" fill="#555">team A · Go</text>
+    <rect x="300" y="128" width="110" height="44" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="355" y="148" font-weight="600">Orders</text><text x="355" y="164" font-size="11" fill="#555">team B · Java</text>
+    <rect x="300" y="216" width="110" height="44" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="355" y="236" font-weight="600">Payments</text><text x="355" y="252" font-size="11" fill="#555">team C · Python</text>
+  </g>
+  <line x1="355" y1="172" x2="355" y2="214" stroke="#cf222e" marker-end="url(#k)"/><text x="362" y="198" fill="#cf222e" font-size="11">network call</text>
+  <g stroke="#1f1f1f" marker-end="url(#k)"><line x1="410" y1="62" x2="478" y2="62"/><line x1="410" y1="150" x2="478" y2="150"/><line x1="410" y1="238" x2="478" y2="238"/></g>
+  <g fill="#fff" stroke="#1f1f1f">
+    <rect x="480" y="44" width="86" height="36" rx="12"/><rect x="480" y="132" width="86" height="36" rx="12"/><rect x="480" y="220" width="86" height="36" rx="12"/>
+  </g>
+  <g text-anchor="middle" font-size="11"><text x="523" y="66">users DB</text><text x="523" y="154">orders DB</text><text x="523" y="242">payments DB</text></g>
+  <text x="20" y="295" fill="#555">Each service owns its data and deploys on its own. No other service reads its database directly.</text>
+</svg>

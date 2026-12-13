@@ -1,0 +1,60 @@
+---
+id: SD-03
+title: "Event-driven architecture"
+date: "2026.12"
+sections: ["System design"]
+order: 3
+tags: [architecture, system design, messaging]
+excerpt: "Services announce what happened and others react, through a broker, following the publish–subscribe pattern."
+---
+
+In a request-driven system, the orders service places an order and then *calls* email, inventory and analytics, one by one, and waits for each. In an **event-driven** system, it just **announces** "order 44 was placed" and moves on. Whoever cares about that fact subscribes and reacts in their own time.
+
+This is the **publish–subscribe** (pub-sub) pattern:
+
+- a **publisher** sends an event to a named **topic** on a **broker**, without knowing who will read it;
+- **subscribers** listen to topics they care about, and each gets its own copy of every event;
+- the broker stores events until each subscriber has processed them.
+
+![The Orders service publishes order.placed events to a topic on a broker. Email, Inventory and Analytics each subscribe and react independently: sending a receipt, reserving stock, updating dashboards. Orders doesn't know they exist.](/notes/event-driven.svg)
+
+```python
+# publisher: states a fact and moves on
+broker.publish("order.placed", {
+    "event_id": "evt_9c1e", "order_id": 44, "user_id": 7, "total": 50.00,
+})
+
+# subscriber, in the email service
+@broker.subscribe("order.placed", group="email")
+def send_receipt(event):
+    if already_processed(event["event_id"]):     # deliveries can repeat
+        return
+    email.send_receipt(event["user_id"], event["order_id"])
+    mark_processed(event["event_id"])
+```
+
+## What you get
+
+- **Loose coupling.** Orders doesn't know email exists. Adding a fraud-check subscriber next month needs no change to Orders.
+- **Resilience.** If email is down for an hour, events queue up in the broker and get processed when it comes back. The checkout never noticed.
+- **Absorbing spikes.** A flash sale produces events faster than analytics can process them; the topic acts as a buffer and analytics catches up.
+- **A history.** With a log-based broker like Kafka, events are kept for days or forever, so a new service can replay history to build its own view of the data.
+
+## What you pay
+
+- **Eventual consistency.** Right after checkout, inventory may not have reserved stock yet. The UI and business rules have to tolerate that gap.
+- **Duplicates and ordering.** Most brokers deliver **at least once**, so subscribers must be idempotent (track event IDs, as above; see [idempotency keys](/notes/idempotency-keys)). Ordering is usually only guaranteed per partition, e.g. per order ID.
+- **Harder to follow.** There's no single call stack showing what happens on checkout. You need tracing (carry a correlation ID in every event) and good documentation of who listens to what.
+- **Schema changes are a contract.** Once other teams consume `order.placed`, renaming a field breaks them. Version event schemas and only make backward-compatible changes.
+
+## The dual-write trap
+
+"Save the order to the database, then publish the event" can fail between the two steps: the order exists but nobody hears about it. The **outbox pattern** fixes this: write the event into an `outbox` table in the **same transaction** as the order, and have a separate process publish rows from the outbox to the broker.
+
+## Brokers you'll meet
+
+- **Kafka / Redpanda / Kinesis**: append-only logs, partitioned, events retained and replayable, very high throughput.
+- **RabbitMQ / SQS**: queues, where a message is deleted once handled; good for work distribution.
+- **SNS, Google Pub/Sub, EventBridge, Redis Streams, NATS**: managed or lightweight pub-sub.
+
+Event-driven and [microservices](/notes/microservices) are often paired, but you can use events inside a [monolith](/notes/monolith) too, for example to decouple modules or move slow work off the request path.

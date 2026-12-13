@@ -1,0 +1,49 @@
+---
+id: BE-04
+title: "Raft"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 4
+tags: [consensus, distributed systems]
+excerpt: "How a group of servers agree on one shared log, and keep agreeing when some of them crash."
+---
+
+You want a small group of servers (usually 3 or 5) to act like one reliable machine: if you write a value, it's there, even if a server dies a second later. That means they must agree on the same sequence of operations. This is the **consensus** problem, and Raft is an algorithm for it that was designed to be easier to understand than Paxos, its famous predecessor.
+
+The core idea: elect **one leader**, send every write through it, and only treat a write as done once a **majority** of servers have stored it.
+
+## Electing a leader
+
+Every server is a follower, a candidate or the leader. Time is divided into numbered **terms**, and each term has at most one leader.
+
+- The leader sends regular heartbeats. A follower that hears nothing for a while (a **randomised** timeout, typically 150 to 300 ms) assumes the leader is gone. It increments the term, becomes a candidate, votes for itself and asks the others for votes.
+- Each server votes for at most one candidate per term, and only for one whose log is at least as up to date as its own.
+- A candidate with votes from a **majority** becomes leader. If the vote splits, everyone times out again. Because the timeouts are random, someone usually goes first next time.
+- Anyone who sees a message with a higher term immediately steps down to follower.
+
+![Left: the follower, candidate and leader states and the transitions between them. Right: five servers' logs. Entry 5 is on the leader and two followers, three of five, so it is committed. Two followers are behind.](/notes/raft.svg)
+
+## Replicating the log
+
+1. A client sends a command to the leader, which appends it to its log.
+2. The leader sends it to every follower in an `AppendEntries` message.
+3. Once a **majority** have written it to disk, the entry is **committed**. The leader applies it to its state machine and replies to the client.
+4. Later messages tell followers what's committed so they apply it too.
+
+Each `AppendEntries` also carries the index and term of the entry just before the new ones. A follower whose log doesn't match rejects it, and the leader steps back until it finds where they agree, then overwrites the follower's conflicting tail. That's how lagging or confused followers get repaired.
+
+## Why majorities
+
+Any two majorities of the same group overlap in at least one server. So a new leader, who needed a majority's votes, is guaranteed to have talked to someone holding every committed entry, and the voting rule ensures the winner has them. Committed data survives leader changes.
+
+The price: a cluster of 2f + 1 servers survives f failures. Three servers tolerate one, five tolerate two. Lose the majority and the cluster stops accepting writes rather than risk two sides disagreeing. That's the "C" choice in the CAP theorem.
+
+## Practical notes
+
+- Every write costs a round trip to a majority, plus a disk flush on each, so consensus systems are for important metadata, not bulk data.
+- Reads have to be careful too: a leader that's been cut off might not know it's been replaced yet. Implementations confirm leadership (or hold a time-based lease) before serving reads.
+- Logs grow forever, so servers periodically **snapshot** their state and throw away old entries.
+
+## Where you'll see it
+
+etcd (and therefore every Kubernetes cluster's state), HashiCorp Consul and Vault, CockroachDB and TiKV (one Raft group per data range), and Kafka's KRaft mode, which replaced ZooKeeper.

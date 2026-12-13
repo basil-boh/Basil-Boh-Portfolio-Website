@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="13">
+<rect width="640" height="340" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker></defs>
+<text x="170" y="28" text-anchor="middle" font-weight="600">3 servers</text>
+<circle cx="170" cy="160" r="100" fill="none" stroke="#c8c8c8" stroke-width="2"/>
+<circle cx="220.0" cy="73.39745962155612" r="6" fill="#1f6feb"/>
+<text x="230.0" y="60.07695154586736" text-anchor="middle" font-size="11" fill="#1f6feb">k1</text>
+<circle cx="256.6025403784439" cy="210.0" r="6" fill="#1a7f37"/>
+<text x="273.92304845413264" y="223.99999999999997" text-anchor="middle" font-size="11" fill="#1a7f37">k2</text>
+<circle cx="187.36481776669302" cy="258.4807753012208" r="6" fill="#1a7f37"/>
+<text x="190.83778132003164" y="282.176930361465" text-anchor="middle" font-size="11" fill="#1a7f37">k3</text>
+<circle cx="76.03073792140916" cy="194.20201433256685" r="6" fill="#9a6700"/>
+<text x="57.23688550569099" y="205.04241719908023" text-anchor="middle" font-size="11" fill="#9a6700">k4</text>
+<circle cx="76.03073792140917" cy="125.7979856674331" r="6" fill="#9a6700"/>
+<text x="57.236885505691006" y="122.95758280091972" text-anchor="middle" font-size="11" fill="#9a6700">k5</text>
+<circle cx="144.11809548974793" cy="63.407417371093175" r="6" fill="#1f6feb"/>
+<text x="138.9417145876975" y="48.0889008453118" text-anchor="middle" font-size="11" fill="#1f6feb">k6</text>
+<rect x="254.48077530122077" y="128.63518223330695" width="28" height="28" rx="4" fill="#fff" stroke="#1f6feb" stroke-width="2"/><text x="268.4807753012208" y="147.63518223330695" text-anchor="middle" font-weight="600" fill="#1f6feb">A</text>
+<rect x="121.79798566743312" y="239.96926207859084" width="28" height="28" rx="4" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="135.79798566743312" y="258.9692620785909" text-anchor="middle" font-weight="600" fill="#1a7f37">B</text>
+<rect x="79.39555568810219" y="81.72123903134607" width="28" height="28" rx="4" fill="#fff" stroke="#9a6700" stroke-width="2"/><text x="93.39555568810219" y="100.72123903134607" text-anchor="middle" font-weight="600" fill="#9a6700">C</text>
+<path d="M193.9414100327968 94.22151654498641 A 70 70 0 0 1 230.6217782649107 125.0" fill="none" stroke="#8a8a8a" marker-end="url(#k)"/>
+<text x="470" y="28" text-anchor="middle" font-weight="600">add server D at 140°</text>
+<circle cx="470" cy="160" r="100" fill="none" stroke="#c8c8c8" stroke-width="2"/>
+<circle cx="520.0" cy="73.39745962155612" r="6" fill="#1f6feb"/>
+<text x="530.0" y="60.07695154586736" text-anchor="middle" font-size="11" fill="#1f6feb">k1</text>
+<circle cx="556.6025403784439" cy="210.0" r="6" fill="#cf222e"/>
+<text x="573.9230484541326" y="223.99999999999997" text-anchor="middle" font-size="11" fill="#cf222e">k2</text>
+<circle cx="487.364817766693" cy="258.4807753012208" r="6" fill="#1a7f37"/>
+<text x="490.83778132003164" y="282.176930361465" text-anchor="middle" font-size="11" fill="#1a7f37">k3</text>
+<circle cx="376.0307379214091" cy="194.20201433256685" r="6" fill="#9a6700"/>
+<text x="357.236885505691" y="205.04241719908023" text-anchor="middle" font-size="11" fill="#9a6700">k4</text>
+<circle cx="376.0307379214092" cy="125.7979856674331" r="6" fill="#9a6700"/>
+<text x="357.236885505691" y="122.95758280091972" text-anchor="middle" font-size="11" fill="#9a6700">k5</text>
+<circle cx="444.11809548974793" cy="63.407417371093175" r="6" fill="#1f6feb"/>
+<text x="438.9417145876975" y="48.0889008453118" text-anchor="middle" font-size="11" fill="#1f6feb">k6</text>
+<rect x="554.4807753012208" y="128.63518223330695" width="28" height="28" rx="4" fill="#fff" stroke="#1f6feb" stroke-width="2"/><text x="568.4807753012208" y="147.63518223330695" text-anchor="middle" font-weight="600" fill="#1f6feb">A</text>
+<rect x="520.278760968654" y="222.6044443118978" width="28" height="28" rx="4" fill="#fff" stroke="#cf222e" stroke-width="2"/><text x="534.278760968654" y="241.6044443118978" text-anchor="middle" font-weight="600" fill="#cf222e">D</text>
+<rect x="421.7979856674331" y="239.96926207859084" width="28" height="28" rx="4" fill="#fff" stroke="#1a7f37" stroke-width="2"/><text x="435.7979856674331" y="258.9692620785909" text-anchor="middle" font-weight="600" fill="#1a7f37">B</text>
+<rect x="379.3955556881022" y="81.72123903134607" width="28" height="28" rx="4" fill="#fff" stroke="#9a6700" stroke-width="2"/><text x="393.3955556881022" y="100.72123903134607" text-anchor="middle" font-weight="600" fill="#9a6700">C</text>
+<path d="M493.9414100327968 94.22151654498641 A 70 70 0 0 1 530.6217782649107 125.0" fill="none" stroke="#8a8a8a" marker-end="url(#k)"/>
+<text x="40" y="312" fill="#555">Each key belongs to the next server clockwise.</text><text x="40" y="330" fill="#555">Adding D only moves k2 (from B to D); every other key stays where it was.</text>
+</svg>

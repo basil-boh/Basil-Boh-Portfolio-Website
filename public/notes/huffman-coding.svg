@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="330" fill="#fff"/>
+<line x1="300" y1="54" x2="170" y2="96" stroke="#8a8a8a"/>
+<text x="223.0" y="79.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">0</text>
+<line x1="300" y1="54" x2="430" y2="96" stroke="#8a8a8a"/>
+<text x="371.0" y="79.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">1</text>
+<line x1="430" y1="124" x2="340" y2="166" stroke="#8a8a8a"/>
+<text x="373.0" y="149.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">0</text>
+<line x1="430" y1="124" x2="520" y2="166" stroke="#8a8a8a"/>
+<text x="481.0" y="149.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">1</text>
+<line x1="340" y1="194" x2="300" y2="236" stroke="#8a8a8a"/>
+<text x="308.0" y="219.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">0</text>
+<line x1="340" y1="194" x2="380" y2="236" stroke="#8a8a8a"/>
+<text x="366.0" y="219.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">1</text>
+<line x1="520" y1="194" x2="480" y2="236" stroke="#8a8a8a"/>
+<text x="488.0" y="219.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">0</text>
+<line x1="520" y1="194" x2="560" y2="236" stroke="#8a8a8a"/>
+<text x="546.0" y="219.0" fill="#1f6feb" font-weight="600" font-family="Menlo, monospace">1</text>
+<rect x="274" y="26" width="52" height="28" rx="14" fill="#f4f4f4" stroke="#8a8a8a"/><text x="300" y="45" text-anchor="middle" font-weight="400">11</text>
+<rect x="144" y="96" width="52" height="28" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="170" y="115" text-anchor="middle" font-weight="600">A:5</text>
+<rect x="404" y="96" width="52" height="28" rx="14" fill="#f4f4f4" stroke="#8a8a8a"/><text x="430" y="115" text-anchor="middle" font-weight="400">6</text>
+<rect x="314" y="166" width="52" height="28" rx="14" fill="#f4f4f4" stroke="#8a8a8a"/><text x="340" y="185" text-anchor="middle" font-weight="400">2</text>
+<rect x="494" y="166" width="52" height="28" rx="14" fill="#f4f4f4" stroke="#8a8a8a"/><text x="520" y="185" text-anchor="middle" font-weight="400">4</text>
+<rect x="274" y="236" width="52" height="28" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="300" y="255" text-anchor="middle" font-weight="600">C:1</text>
+<rect x="354" y="236" width="52" height="28" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="380" y="255" text-anchor="middle" font-weight="600">D:1</text>
+<rect x="454" y="236" width="52" height="28" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="480" y="255" text-anchor="middle" font-weight="600">B:2</text>
+<rect x="534" y="236" width="52" height="28" rx="4" fill="#ddeafe" stroke="#1f6feb"/><text x="560" y="255" text-anchor="middle" font-weight="600">R:2</text>
+<text x="20" y="30" font-weight="600" font-size="13">"ABRACADABRA"</text>
+<text x="20" y="60" fill="#555">symbol  count  code</text>
+<text x="20" y="82" font-family="Menlo, monospace">A       5      <tspan fill="#1f6feb">0</tspan></text>
+<text x="20" y="102" font-family="Menlo, monospace">B       2      <tspan fill="#1f6feb">110</tspan></text>
+<text x="20" y="122" font-family="Menlo, monospace">R       2      <tspan fill="#1f6feb">111</tspan></text>
+<text x="20" y="142" font-family="Menlo, monospace">C       1      <tspan fill="#1f6feb">100</tspan></text>
+<text x="20" y="162" font-family="Menlo, monospace">D       1      <tspan fill="#1f6feb">101</tspan></text>
+<text x="20" y="300" fill="#555">Encoded: 5×1 + 2×3 + 2×3 + 1×3 + 1×3 = 23 bits, vs 33 with a fixed 3-bit code and 88 as ASCII.</text>
+<text x="20" y="320" fill="#555">Read a code from root to leaf: left = 0, right = 1. No code is a prefix of another, so decoding is unambiguous.</text>
+</svg>

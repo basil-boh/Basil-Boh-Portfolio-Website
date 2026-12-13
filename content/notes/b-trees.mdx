@@ -1,0 +1,63 @@
+---
+id: DSA-06
+title: "B-trees"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 6
+tags: [databases, indexes, data structures]
+excerpt: "Organising data for fast searches and updates when every node read is a disk read. The structure behind nearly every database index."
+---
+
+A B-tree is a balanced search tree where each node holds **many** keys and has many children. That sounds like a small change from a binary search tree, but it's built for one fact: reading from disk (or even SSD) costs the same whether you read 8 bytes or 8 kilobytes. So you make each node a whole page and pack it full of keys.
+
+## Shape
+
+A node with k keys has k + 1 children, and the keys split the children's ranges:
+
+![A root node with keys 17 and 35 and three children: 5, 9, 12 on the left; 20, 28 in the middle; 40, 52, 61 on the right. Searching for 28 goes root → middle child, two node reads.](/notes/b-trees.svg)
+
+The rules (for a B-tree of order m):
+
+- every node holds at most m − 1 keys, and every node except the root is at least half full;
+- all leaves are at the same depth, so the tree is always balanced;
+- keys within a node are sorted.
+
+Because the branching factor is huge, the tree is very shallow: height is about log_m(n). A binary tree over a billion rows is 30 levels deep; a B-tree with 500 keys per node is 4.
+
+## Operations
+
+**Search**: at each node, binary-search the keys to pick the child, then read that one page. O(log n) comparisons, but only O(log_m n) page reads, and that's the number that matters.
+
+**Insert**: find the leaf and insert in sorted position. If the leaf overflows, **split** it in two and push the middle key up into the parent. If the parent overflows, split that too. The tree only ever grows at the root, which is how it stays balanced without rotations.
+
+**Delete**: remove the key. If a node falls below half full, borrow a key from a sibling or merge with it.
+
+```python
+from bisect import bisect_left
+
+def search(node, key):
+    while node:
+        i = bisect_left(node.keys, key)
+        if i < len(node.keys) and node.keys[i] == key:
+            return node.values[i]
+        node = node.children[i] if node.children else None
+    return None
+```
+
+## B+ trees, which is what databases actually use
+
+Most databases use the **B+ tree** variant:
+
+- inner nodes hold only keys for routing, so more of them fit per page and the tree is even shallower;
+- all the actual data (or pointers to rows) lives in the leaves;
+- leaves are linked to their neighbours, so a range query like `WHERE created_at BETWEEN …` finds the first leaf and then just walks sideways.
+
+## Why this matters day to day
+
+- An index on `(user_id, created_at)` is a B+ tree sorted by that pair, which is why it can serve `WHERE user_id = ? ORDER BY created_at` with no sort step, but not `WHERE created_at > ?` on its own.
+- Random UUID primary keys insert all over the tree, causing page splits and a bloated, half-empty index. Time-ordered IDs (UUIDv7, ULID) always append near the right edge.
+- Every index you add is another tree to update on every write.
+
+## Where you'll see it
+
+Postgres, MySQL/InnoDB, SQLite and SQL Server indexes; file systems like NTFS, Btrfs, APFS and ext4's directory index. Write-heavy stores (RocksDB, Cassandra) use LSM trees instead, trading read speed for cheaper writes.

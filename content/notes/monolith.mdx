@@ -1,0 +1,39 @@
+---
+id: SD-01
+title: "Monolithic architecture"
+date: "2026.12"
+sections: ["System design"]
+order: 1
+tags: [architecture, system design]
+excerpt: "One codebase, one deployable, one database. Simpler than its reputation, and usually the right place to start."
+---
+
+A **monolith** is an application built and deployed as a single unit. Users, orders, payments, search and email are all modules in one codebase, running in one process (scaled out as identical copies), usually backed by one database.
+
+"Monolith" gets used as an insult, but most successful products started as one, and plenty of large ones (Shopify, Basecamp, Stack Overflow for most of its life) still run that way.
+
+![Clients send requests to one deployable app containing Users, Orders, Payments, Catalog, Search and Email modules, which call each other as plain function calls and share one database. It scales by running more copies behind a load balancer.](/notes/monolith.svg)
+
+## What you get
+
+- **Simple calls.** One module calls another as a function: nanoseconds, no network errors, no serialisation, and your IDE can follow it.
+- **Real transactions.** Creating an order and charging for it can happen in one database transaction. Either both happen or neither does.
+- **Easy to run and debug.** One thing to start locally, one log stream, one stack trace that shows the whole request.
+- **Easy refactoring.** Moving a function between modules is a code change, not a cross-team API migration.
+- **Cheap to operate.** One deploy pipeline, one thing to monitor.
+
+## Where it hurts
+
+- **Everyone deploys together.** A bug in email can block a fix to payments. With many teams, the release train gets slow and risky.
+- **Scaling is all or nothing.** If search needs 20 machines and everything else needs 2, you run 20 copies of everything.
+- **One fault can take it all down.** A memory leak or a runaway query in one module affects every feature.
+- **Boundaries erode.** Without discipline, any module can reach into any other's tables, and you end up with a "big ball of mud" where everything depends on everything.
+- **One tech stack.** Hard to use a different language for one part.
+
+## The modular monolith
+
+Most of the pain comes from the lack of boundaries, not from the single deployable. A **modular monolith** keeps one deployable but enforces module boundaries: each module has a public interface, owns its own tables, and others aren't allowed to touch them (tools like import linters or Java modules can enforce this). You keep the simplicity, and if one module really does need to become its own service later, the seam is already there.
+
+## When to choose it
+
+New product, small team, or a domain you don't fully understand yet: start here. Splitting a well-structured monolith later is far easier than merging badly-split services, and you'll know where the real boundaries are once the product has settled. See [microservices](/notes/microservices) for what you trade it for, and [event-driven architecture](/notes/event-driven) for how parts can talk without direct calls.

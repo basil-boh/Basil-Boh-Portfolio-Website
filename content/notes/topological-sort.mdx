@@ -1,0 +1,64 @@
+---
+id: DSA-07
+title: "Topological sorting"
+date: "2026.12"
+sections: ["Data structures & algorithms"]
+order: 7
+tags: [graphs, scheduling]
+excerpt: "Ordering tasks so every task comes after the things it depends on, like working out which courses to take first."
+---
+
+Give a topological sort a list of things and their dependencies, and it gives you back an order where nothing comes before something it depends on. If course B requires course A, A goes first.
+
+It only works on a **DAG**, a directed acyclic graph. If there's a cycle (A needs B, B needs A), no valid order exists, and the algorithm will tell you so. That's often the most useful part.
+
+![Six courses. Programming 1 and Discrete Maths have no prerequisites. Programming 2 needs Programming 1; Data Structures needs Programming 1 and Discrete Maths; Software Engineering needs Programming 2 and Data Structures; Algorithms needs Data Structures and Discrete Maths. One valid order is listed underneath.](/notes/topological-sort.svg)
+
+## Kahn's algorithm
+
+1. Count each node's **in-degree**: how many prerequisites it has.
+2. Put every node with in-degree 0 in a queue. Those can be done now.
+3. Pop a node, add it to the output, and "complete" it: decrement the in-degree of everything that depended on it. Any that hit 0 join the queue.
+4. Repeat until the queue is empty.
+
+If the output is shorter than the number of nodes, the ones left over are stuck in a cycle.
+
+```python
+from collections import deque
+
+def topo_sort(deps):
+    """deps: {node: [nodes it depends on]}"""
+    nodes = set(deps) | {d for ds in deps.values() for d in ds}
+    indeg = {n: 0 for n in nodes}
+    unlocks = {n: [] for n in nodes}
+    for n, ds in deps.items():
+        for d in ds:
+            indeg[n] += 1
+            unlocks[d].append(n)
+
+    ready = deque(n for n in nodes if indeg[n] == 0)
+    order = []
+    while ready:
+        n = ready.popleft()
+        order.append(n)
+        for m in unlocks[n]:
+            indeg[m] -= 1
+            if indeg[m] == 0:
+                ready.append(m)
+
+    if len(order) != len(nodes):
+        raise ValueError("cycle detected")
+    return order
+```
+
+That's O(V + E): every node and every edge is handled once. The other common approach is a DFS where you add each node to the output *after* visiting all its children, then reverse the list.
+
+## Useful details
+
+- There are usually **many** valid orders. The queue just picks one. Swap in a priority queue if you want a deterministic order (say, alphabetical among ready tasks).
+- Everything in the queue at the same moment is **independent**, so it can run in parallel. Processing level by level gives you the waves of a parallel build, and the number of levels is the minimum number of "semesters" you need.
+- Cycle detection is the feature: it's how a build tool tells you about a circular import.
+
+## Where you'll see it
+
+Build systems (Make, Bazel), package managers resolving install order, spreadsheet recalculation, database migration ordering, task schedulers like Airflow running a DAG, and compilers ordering passes and declarations.

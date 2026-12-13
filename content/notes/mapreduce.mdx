@@ -1,0 +1,51 @@
+---
+id: BE-02
+title: "MapReduce"
+date: "2026.12"
+sections: ["Backend & distributed systems"]
+order: 2
+tags: [distributed systems, data processing]
+excerpt: "Processing datasets too big for one machine by writing two small functions and letting a framework handle the rest."
+---
+
+MapReduce is a way to run a computation over terabytes of data spread across hundreds of machines, while you only write two ordinary functions. The framework handles splitting the work, moving data between machines, and re-running anything that fails.
+
+Google described it in 2004 for building its search index; Hadoop was the open-source version that followed.
+
+## The model
+
+1. **Map**: runs on each chunk of input and emits `(key, value)` pairs.
+2. **Shuffle**: the framework groups every value with the same key and sends each group to one machine.
+3. **Reduce**: runs once per key with all of that key's values, and emits the result.
+
+The classic example is counting words:
+
+![Three input lines are each mapped to (word, 1) pairs. The shuffle groups pairs by word, so "the" gets [1,1,1] and "cat" gets [1,1]. Reduce sums each list, giving the=3, cat=2, sat=2, dog=1, ran=1.](/notes/mapreduce.svg)
+
+```python
+def map_fn(_, line):
+    for word in line.split():
+        yield word, 1
+
+def reduce_fn(word, counts):
+    yield word, sum(counts)
+```
+
+That's the whole program. The same two functions work on three lines or three billion.
+
+## Why it scales
+
+- **Map tasks are independent.** Each one only looks at its own chunk, so you can run thousands at once. The scheduler places each task on (or near) the machine that already stores its chunk, so the code moves to the data instead of the other way round.
+- **Reduce tasks are independent too**, once the shuffle has delivered each key to one place. Keys are split across reducers with `hash(key) % R`.
+- **Failures are routine.** With thousands of machines, some die mid-job. Because map and reduce have no side effects, the framework just runs the failed task again somewhere else. Slow machines ("stragglers") get a backup copy of their task, and whichever finishes first wins.
+
+## The expensive part: the shuffle
+
+Everything emitted by every mapper has to be written to disk, sorted, and sent across the network to the right reducer. That's usually the bottleneck. Two tricks help:
+
+- A **combiner** runs a mini-reduce on each mapper's output before sending it. For word count it turns a thousand `(the, 1)` pairs into one `(the, 1000)`.
+- Choose keys so the work spreads evenly. If one key (say, a celebrity's user ID) has most of the values, one reducer does most of the work. This is called **skew**.
+
+## What came after
+
+Writing everything as map then reduce, with disk writes between every stage, is slow for multi-step pipelines and hopeless for iterative work like machine learning. **Spark** kept the model but held data in memory between steps and allowed arbitrary chains of operations. Today you mostly write SQL in BigQuery, Snowflake or Trino, or use Spark or Beam, and those engines plan the map, shuffle and reduce steps for you. The ideas (partitioning, moving code to data, cheap retries of pure functions) are still underneath all of them.

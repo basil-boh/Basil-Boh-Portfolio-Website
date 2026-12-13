@@ -1,0 +1,72 @@
+---
+id: CMP-01
+title: "Huffman coding"
+date: "2026.12"
+sections: ["Compression"]
+order: 1
+tags: [compression, greedy, trees]
+excerpt: "Compressing data by giving common symbols short codes and rare symbols long ones, built with a simple greedy tree."
+---
+
+Plain text spends 8 bits on every character, whether it's `e` (very common) or `z` (rare). That's wasteful. Morse code already knew better: `E` is a single dot. Huffman coding works out the best possible code of this kind for a given set of symbol frequencies, automatically.
+
+## The prefix rule
+
+If codes have different lengths, how do you know where one ends? Huffman codes are **prefix-free**: no code is the start of another. So when you're reading bits and you've matched a complete code, you know that's the symbol; there's no ambiguity and no separator needed.
+
+Prefix-free codes are exactly the leaves of a binary tree, where going left means 0 and right means 1. Huffman's job is to build the best tree.
+
+## Building the tree
+
+1. Count how often each symbol appears. Each symbol starts as a single-node tree.
+2. Take the **two least frequent** trees and join them under a new parent whose count is their sum.
+3. Repeat until one tree remains.
+
+Rare symbols get merged early, which pushes them deep in the tree (long codes). Common ones get merged last and stay near the top (short codes).
+
+![The Huffman tree for ABRACADABRA. A appears 5 times and gets the 1-bit code 0. B and R appear twice and get 110 and 111. C and D appear once and get 100 and 101. The total is 23 bits, against 33 for a fixed 3-bit code and 88 for ASCII.](/notes/huffman-coding.svg)
+
+```python
+import heapq
+from collections import Counter
+
+def huffman_codes(text):
+    heap = [(n, i, sym) for i, (sym, n) in enumerate(Counter(text).items())]
+    heapq.heapify(heap)
+    tick = len(heap)                          # tie-breaker so tuples compare
+    while len(heap) > 1:
+        n1, _, a = heapq.heappop(heap)
+        n2, _, b = heapq.heappop(heap)
+        heapq.heappush(heap, (n1 + n2, tick, (a, b)))
+        tick += 1
+
+    codes = {}
+    def walk(node, prefix):
+        if isinstance(node, tuple):
+            walk(node[0], prefix + "0")
+            walk(node[1], prefix + "1")
+        else:
+            codes[node] = prefix or "0"       # one-symbol input edge case
+    walk(heap[0][2], "")
+    return codes
+
+codes = huffman_codes("ABRACADABRA")
+sum(len(codes[c]) for c in "ABRACADABRA")    # 23
+```
+
+Ties can be broken differently, so you might get different codes from the diagram, but the total length is always the same minimum.
+
+## How good is it?
+
+Among codes that assign a whole number of bits to each symbol, Huffman is **optimal**. It gets within 1 bit per symbol of the entropy, which is the theoretical limit. Its weakness is that whole-bit rule: a symbol with 99% probability "deserves" about 0.015 bits but has to take at least 1. **Arithmetic coding** and **ANS** (asymmetric numeral systems) break that limit, and newer compressors like Zstandard use ANS for that reason.
+
+Also, the decoder needs the code table. Real formats send a compact description of it (just the code *lengths*, using a "canonical" Huffman code), or use a fixed table agreed in advance.
+
+## Where you'll see it
+
+Huffman is rarely used alone. It's the second stage after something that finds repetition:
+
+- **DEFLATE** (zip, gzip, PNG): LZ77 replaces repeated strings with back-references, then Huffman codes the result.
+- **JPEG**: after the image is transformed and quantised, the coefficients are Huffman-coded.
+- **HTTP/2 HPACK** compresses header strings with a fixed Huffman table.
+- MP3 and many other formats use it as their final step.

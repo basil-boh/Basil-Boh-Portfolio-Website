@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="290" fill="#fff"/>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6feb"/></marker></defs>
+<text x="85" y="40" text-anchor="middle" font-weight="600" font-size="13">start</text>
+<circle cx="85.0" cy="70.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="127.42640687119285" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="145.0" cy="130.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="127.42640687119285" cy="172.42640687119285" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="85.0" cy="190.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="42.573593128807154" cy="172.42640687119285" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="25.0" cy="130.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="42.57359312880714" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<text x="85" y="220" text-anchor="middle" fill="#555">1 of 8 know</text>
+<text x="242" y="40" text-anchor="middle" font-weight="600" font-size="13">round 1</text>
+<line x1="246.59220118838107" y1="81.08655439013543" x2="279.4515222504467" y2="160.4159729485461" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<circle cx="242.0" cy="70.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="284.42640687119285" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="302.0" cy="130.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="284.42640687119285" cy="172.42640687119285" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="242.0" cy="190.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="199.57359312880715" cy="172.42640687119285" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="182.0" cy="130.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="199.57359312880715" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<text x="242" y="220" text-anchor="middle" fill="#555">2 of 8 know</text>
+<text x="399" y="40" text-anchor="middle" font-weight="600" font-size="13">round 2</text>
+<line x1="394.40779881161893" y1="81.08655439013543" x2="361.5484777495533" y2="160.4159729485461" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<line x1="430.3398524810574" y1="167.83420568281178" x2="351.0104339226467" y2="134.97488462074617" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<circle cx="399.0" cy="70.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="441.42640687119285" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="459.0" cy="130.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="441.42640687119285" cy="172.42640687119285" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="399.0" cy="190.0" r="11" fill="#fff" stroke="#8a8a8a"/>
+<circle cx="356.57359312880715" cy="172.42640687119285" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="339.0" cy="130.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="356.57359312880715" cy="87.57359312880715" r="11" fill="#fff" stroke="#8a8a8a"/>
+<text x="399" y="220" text-anchor="middle" fill="#555">4 of 8 know</text>
+<text x="556" y="40" text-anchor="middle" font-weight="600" font-size="13">round 3</text>
+<line x1="564.4852813742385" y1="78.48528137423857" x2="606.8076118445749" y2="120.80761184457488" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<line x1="598.4264068711929" y1="160.42640687119285" x2="598.4264068711929" y2="100.57359312880715" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<line x1="524.6601475189426" y1="177.01860805957392" x2="543.9895660773533" y2="185.02511537925383" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<line x1="500.59220118838107" y1="118.91344560986457" x2="508.598708508061" y2="99.58402705145387" stroke="#1f6feb" stroke-width="1.5" marker-end="url(#b)"/>
+<circle cx="556.0" cy="70.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="598.4264068711929" cy="87.57359312880715" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="616.0" cy="130.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="598.4264068711929" cy="172.42640687119285" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="556.0" cy="190.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="513.5735931288071" cy="172.42640687119285" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="496.0" cy="130.0" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<circle cx="513.5735931288071" cy="87.57359312880715" r="11" fill="#1f6feb" stroke="#1f6feb"/>
+<text x="556" y="220" text-anchor="middle" fill="#555">8 of 8 know</text>
+<text x="20" y="262" fill="#555">Each round, every node that knows tells one random peer. The informed count roughly doubles,</text>
+<text x="20" y="280" fill="#555">so news reaches N nodes in about log₂ N rounds (here 3), with no coordinator and no single point of failure.</text>
+</svg>

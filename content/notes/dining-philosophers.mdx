@@ -1,0 +1,68 @@
+---
+id: OS-01
+title: "Dining philosophers"
+date: "2026.12"
+sections: ["Operating systems & concurrency"]
+order: 1
+tags: [concurrency, deadlock, locks]
+excerpt: "Five philosophers, five forks, and the cleanest illustration of how concurrent tasks sharing resources can freeze each other forever."
+---
+
+Five philosophers sit at a round table. Between each pair is one fork, so there are five forks in total. Each philosopher alternates between thinking and eating, and to eat they need **both** the fork on their left and the one on their right. Edsger Dijkstra posed the problem in 1965 to describe processes competing for shared devices.
+
+Replace "philosopher" with "thread" and "fork" with "lock" (or database row, or file) and it describes real bugs in real systems.
+
+## The obvious solution deadlocks
+
+```python
+def philosopher(i):
+    left, right = forks[i], forks[(i + 1) % 5]
+    while True:
+        think()
+        left.acquire()
+        right.acquire()      # everyone may be stuck here forever
+        eat()
+        right.release()
+        left.release()
+```
+
+If all five pick up their left fork at about the same moment, every fork is taken and every philosopher is waiting for a right fork held by their neighbour. Nobody will ever let go. That's a **deadlock**.
+
+![Five philosophers around a table, each holding one fork and waiting for the next, forming a cycle. On the right, the four conditions for deadlock: mutual exclusion, hold and wait, no preemption, and circular wait. Breaking any one prevents deadlock.](/notes/dining-philosophers.svg)
+
+## Why it happens: the four conditions
+
+A deadlock needs all four of these at once (the Coffman conditions):
+
+1. **Mutual exclusion**: a resource can only be held by one task.
+2. **Hold and wait**: a task holds something while waiting for something else.
+3. **No preemption**: you can't forcibly take a resource from its holder.
+4. **Circular wait**: there's a cycle of tasks, each waiting on the next.
+
+Remove any one and deadlock can't happen. The fixes are different ways of doing that.
+
+## Fixes
+
+**Lock ordering** (breaks circular wait). Number the forks and always pick up the lower-numbered fork first. Philosopher 4 then reaches for fork 0 before fork 4, which breaks the cycle. This is the standard rule in real code: if two code paths lock `accounts` and `orders`, both must always lock them in the same order.
+
+```python
+def philosopher(i):
+    a, b = sorted([i, (i + 1) % 5])
+    while True:
+        think()
+        with forks[a], forks[b]:   # always lower number first
+            eat()
+```
+
+**Grab both or neither** (breaks hold and wait). Try to take the second fork with a timeout or `try_lock`; if it fails, put the first one down, wait a random moment, and try again.
+
+**Limit the diners** (a "waiter"). A semaphore lets at most four philosophers reach for forks at once, so at least one can always get both.
+
+## Deadlock's quieter cousins
+
+- **Livelock**: everyone politely puts their fork down and retries at the same time, forever. Busy, but no progress. Random back-off fixes it.
+- **Starvation**: no deadlock, but one unlucky philosopher keeps losing the race and never eats. Fairness (queueing waiters in order) fixes it.
+
+## Where you'll see it
+
+Databases detect deadlocks between transactions by looking for cycles in a "waits-for" graph and aborting one victim; Postgres reports `deadlock detected` and rolls one transaction back. Go's runtime panics with "all goroutines are asleep - deadlock!". And any code that takes two mutexes, or two row locks in different orders, can hit this.

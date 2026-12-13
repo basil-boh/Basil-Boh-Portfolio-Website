@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="300" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+<text x="30" y="42" font-weight="600">Phone (replica A)</text>
+<rect x="30" y="50" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="60" y="72" text-anchor="middle" font-family="Menlo, monospace" font-size="13">A:0</text>
+<rect x="90" y="50" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="120" y="72" text-anchor="middle" font-family="Menlo, monospace" font-size="13">B:0</text>
+<text x="30" y="102" fill="#555">value = 0</text>
+<text x="30" y="182" font-weight="600">Laptop (replica B)</text>
+<rect x="30" y="190" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="60" y="212" text-anchor="middle" font-family="Menlo, monospace" font-size="13">A:0</text>
+<rect x="90" y="190" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="120" y="212" text-anchor="middle" font-family="Menlo, monospace" font-size="13">B:0</text>
+<text x="30" y="242" fill="#555">value = 0</text>
+<line x1="160" y1="67" x2="218" y2="67" stroke="#1f1f1f" marker-end="url(#k)"/><text x="163" y="60" fill="#555">+3 offline</text>
+<line x1="160" y1="207" x2="218" y2="207" stroke="#1f1f1f" marker-end="url(#k)"/><text x="163" y="200" fill="#555">+2 offline</text>
+<text x="225" y="42" font-weight="600"></text>
+<rect x="225" y="50" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="255" y="72" text-anchor="middle" font-family="Menlo, monospace" font-size="13">A:3</text>
+<rect x="285" y="50" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="315" y="72" text-anchor="middle" font-family="Menlo, monospace" font-size="13">B:0</text>
+<text x="225" y="102" fill="#555">value = 3</text>
+<text x="225" y="182" font-weight="600"></text>
+<rect x="225" y="190" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="255" y="212" text-anchor="middle" font-family="Menlo, monospace" font-size="13">A:0</text>
+<rect x="285" y="190" width="60" height="34" fill="#fff" stroke="#1f1f1f"/><text x="315" y="212" text-anchor="middle" font-family="Menlo, monospace" font-size="13">B:2</text>
+<text x="225" y="242" fill="#555">value = 2</text>
+<path d="M355 67 C 400 67, 400 120, 440 128" fill="none" stroke="#1f6feb" marker-end="url(#k)"/>
+<path d="M355 207 C 400 207, 400 150, 440 142" fill="none" stroke="#1f6feb" marker-end="url(#k)"/>
+<text x="368" y="105" fill="#1f6feb">sync</text>
+<text x="450" y="110" font-weight="600">merge = max per slot</text>
+<rect x="450" y="118" width="60" height="34" fill="#dcf3e1" stroke="#1a7f37"/><text x="480" y="140" text-anchor="middle" font-family="Menlo, monospace" font-size="13">A:3</text>
+<rect x="510" y="118" width="60" height="34" fill="#dcf3e1" stroke="#1a7f37"/><text x="540" y="140" text-anchor="middle" font-family="Menlo, monospace" font-size="13">B:2</text>
+<text x="450" y="170" fill="#555">value = 3 + 2 = 5</text>
+<text x="30" y="285" fill="#555">Merge in any order, or twice: same answer. Max is commutative, associative and idempotent.</text>
+</svg>

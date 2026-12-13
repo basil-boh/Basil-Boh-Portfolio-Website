@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="320" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8a8a"/></marker></defs>
+<rect x="20" y="40" width="110" height="150" rx="6" fill="#f4f4f4" stroke="#1f1f1f"/><text x="75" y="30" text-anchor="middle" font-weight="600" font-size="13">Roots</text>
+<text x="30" y="79" font-family="Menlo, monospace" font-size="11">stack: user</text>
+<text x="30" y="119" font-family="Menlo, monospace" font-size="11">global: config</text>
+<text x="30" y="159" font-family="Menlo, monospace" font-size="11">stack: cart</text>
+<text x="380" y="30" text-anchor="middle" font-weight="600" font-size="13">Heap</text>
+<circle cx="230" cy="75" r="20" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/><text x="230" y="79" text-anchor="middle" font-weight="600" fill="#1f1f1f">U</text>
+<circle cx="350" cy="60" r="20" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/><text x="350" y="64" text-anchor="middle" font-weight="600" fill="#1f1f1f">P</text>
+<circle cx="230" cy="155" r="20" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/><text x="230" y="159" text-anchor="middle" font-weight="600" fill="#1f1f1f">C</text>
+<circle cx="350" cy="150" r="20" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/><text x="350" y="154" text-anchor="middle" font-weight="600" fill="#1f1f1f">I</text>
+<circle cx="470" cy="105" r="20" fill="#ddeafe" stroke="#1f6feb" stroke-width="1.5"/><text x="470" y="109" text-anchor="middle" font-weight="600" fill="#1f1f1f">F</text>
+<circle cx="330" cy="250" r="20" fill="#f1f1f1" stroke="#b0b0b0" stroke-width="1.5"/><text x="330" y="254" text-anchor="middle" font-weight="600" fill="#8a8a8a">X</text>
+<circle cx="450" cy="250" r="20" fill="#f1f1f1" stroke="#b0b0b0" stroke-width="1.5"/><text x="450" y="254" text-anchor="middle" font-weight="600" fill="#8a8a8a">Y</text>
+<circle cx="560" cy="200" r="20" fill="#f1f1f1" stroke="#b0b0b0" stroke-width="1.5"/><text x="560" y="204" text-anchor="middle" font-weight="600" fill="#8a8a8a">Z</text>
+<line x1="130.0" y1="75.0" x2="208.0" y2="75.0" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="130" y1="115" x2="448.0" y2="105.6" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="130" y1="155" x2="208.0" y2="155.0" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="250.83783541098703" y1="72.39527057362662" x2="328.16988671229933" y2="62.728764160962584" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="250.98179453493938" y1="154.1257585610442" x2="328.0190723919683" y2="150.91587198366798" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="350.0" y1="129.0" x2="350.0" y2="82.0" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="369.66291272894995" y1="67.37359227335622" x2="449.40075809348104" y2="97.27528428505538" stroke="#1f1f1f" marker-end="url(#k)"/>
+<path d="M350 262 Q 390 285 430 262" fill="none" stroke="#9a9a9a" marker-end="url(#g)"/>
+<path d="M430 240 Q 390 220 350 240" fill="none" stroke="#9a9a9a" marker-end="url(#g)"/>
+<line x1="540.8823039732853" y1="208.68986183032487" x2="470.0280625041773" y2="240.89633522537395" stroke="#9a9a9a" marker-end="url(#g)"/>
+<text x="20" y="232" fill="#1f6feb" font-weight="600">Mark</text><text x="20" y="250" fill="#555">follow pointers from roots;</text><text x="20" y="266" fill="#555">everything reached is live</text>
+<text x="20" y="292" fill="#555" font-weight="600">Sweep</text><text x="70" y="292" fill="#555">free the rest: X, Y, Z</text>
+<text x="470" y="300" fill="#8a8a8a" font-size="11" text-anchor="middle">X ⇄ Y point at each other, so reference</text>
+<text x="470" y="314" fill="#8a8a8a" font-size="11" text-anchor="middle">counts never hit 0; tracing still frees them</text>
+</svg>
