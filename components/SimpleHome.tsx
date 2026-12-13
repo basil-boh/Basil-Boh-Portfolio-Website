@@ -1,3 +1,4 @@
+import ProjectList from "./ProjectList";
 import Link from "next/link";
 import {
   site,
@@ -22,8 +23,20 @@ const upper = (s: string) =>
   (s.charAt(0).toUpperCase() + s.slice(1)).replace(/\bai\b/g, "AI");
 
 /** The plain, single-column version of the home page. */
+const featuredProjects = [
+  "HDB RESALE PRICE MODEL",
+  "MNIST DIGIT CNN",
+  "ETL PIPELINE",
+  "PORTFOLIO RISK ANALYTICS",
+];
+
 export default function SimpleHome() {
   const noteGroups = getNotesBySection();
+  // Featured projects lead, in this order; everything else follows as listed in content/site.ts.
+  const featured = featuredProjects
+    .map((t) => projects.find((p) => p.title === t))
+    .filter((p): p is (typeof projects)[number] => Boolean(p));
+  const orderedProjects = [...featured, ...projects.filter((p) => !featured.includes(p))];
   const [lede, ...rest] = about.body;
 
   return (
@@ -62,22 +75,18 @@ export default function SimpleHome() {
 
       <section className="sec">
         <h2>Projects</h2>
-        <ul className="list">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <div className="row">
-                <Link className="title" href={`/work/${projectSlug(p)}`}>
-                  {titleCase(p.title)}
-                </Link>
-                <span className="muted">{p.year}</span>
-              </div>
-              <div className="meta">
-                {p.role} · {p.stack.slice(0, 3).join(", ")}
-              </div>
-              <div className="desc">{firstSentence(p.blurb)}</div>
-            </li>
-          ))}
-        </ul>
+        <div>
+          <ProjectList
+            items={orderedProjects.map((p) => ({
+              id: String(p.id),
+              href: `/work/${projectSlug(p)}`,
+              title: titleCase(p.title),
+              year: String(p.year),
+              meta: `${p.role} · ${p.stack.slice(0, 3).join(", ")}`,
+              desc: firstSentence(p.blurb),
+            }))}
+          />
+        </div>
       </section>
 
       <section className="sec">

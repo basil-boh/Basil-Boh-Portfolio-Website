@@ -335,6 +335,24 @@ a.title:hover {
   margin-bottom: 4px;
 }
 
+.more-btn {
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #1f1f1f;
+  text-decoration: underline;
+  text-decoration-color: #c8c8c8;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more-btn:hover {
+  text-decoration-color: #1f1f1f;
+}
+
 /* Hackathons: result | what | when */
 .results {
   display: grid;
