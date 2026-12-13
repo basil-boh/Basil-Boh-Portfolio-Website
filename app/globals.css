@@ -45,6 +45,7 @@ main {
   padding-top: 48px;
 }
 
+
 /* ---------- top bar ---------- */
 .topbar {
   border-bottom: 1px solid #ececec;
@@ -226,11 +227,15 @@ blockquote {
 /* ---------- intro ---------- */
 .photo {
   display: block;
-  width: 160px;
-  height: 160px;
+  width: 200px;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50%;
   margin-bottom: 14px;
+  /* 40px wider than the column; it spills into the empty margin so the text below stays aligned. */
+  margin-left: -40px;
 }
 
 .lede {
@@ -560,6 +565,10 @@ a.title:hover {
   .topbar-inner {
     grid-template-columns: 160px minmax(0, 640px);
     justify-content: center;
+  }
+  .photo {
+    width: 160px;
+    margin-left: 0;
   }
   .sec > :first-child,
   .topbar-inner > :first-child {

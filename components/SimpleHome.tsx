@@ -41,15 +41,15 @@ export default function SimpleHome() {
 
   return (
     <>
-      <section className="sec intro">
+      <section className="sec intro home">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="photo"
             src={site.photo}
             alt="Basil Boh"
-            width={160}
-            height={160}
+            width={200}
+            height={200}
           />
           <h1>Basil Boh</h1>
           <div className="muted">Backend engineer, Singapore</div>
