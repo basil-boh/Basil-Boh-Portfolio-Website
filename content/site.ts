@@ -8,7 +8,7 @@ export const site = {
   initials: "BB",
   role: "Backend / AI Engineer",
   tagline:
-    "I build backend systems that stay fast under load and AI pipelines that stay honest under scrutiny.",
+    "I build backend systems that stay fast under load and AI pipelines that hold up in production.",
   location: "Singapore",
   photo: "/me.jpg",
   email: "basil.boh001@gmail.com",
@@ -42,9 +42,10 @@ export const site = {
 export const about = {
   heading: "I optimise the layers most people never look at.",
   body: [
-    "I'm Basil, a backend and AI engineer. I geek out on the parts of a system that decide whether it survives real load: caching, connection pooling, batch processing, async, and heavy query optimisation.",
-    "The other half of my brain lives in AI infrastructure. I build RAG pipelines, evals and agent harnesses that are measurable and debuggable instead of held together by vibes.",
-    "I'm a Computer Science (Honours) student at NUS. I spent Aug–Nov 2026 on the FX Technology team at Singapore Exchange (SGX), and I'm joining Apple in February 2027, then JPMorganChase in August 2027. I'm curious by default, and most of my free time goes into tinkering with things just to see how they work.",
+    "I'm Basil, a Computer Science (Honours) undergraduate at NUS who likes to optimise backend systems and make AI systems reliable.",
+    "On the backend, I work on what keeps systems fast under load: caching, connection pooling, batching, async and query optimisation. On the AI side, I build RAG pipelines, evals and agent tooling that you can actually measure and debug.",
+    "I spent Aug–Nov 2026 on the FX Technology team at Singapore Exchange (SGX). Next, I'm joining Apple in February 2027, then JPMorganChase in August 2027.",
+    "Outside of that, I'm curious, driven, and learning how to play the electric guitar.",
   ],
   // Each "axis" renders as a labelled brutalist block.
   axes: [
