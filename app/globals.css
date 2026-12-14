@@ -72,24 +72,22 @@ main {
 .term-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
-  border: 1px solid #3b4252;
-  border-radius: 6px;
-  background: #2e3440;
-  color: #d8dee9;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #555;
   font: 13px/1.2 var(--font-mono, "JetBrains Mono"), Menlo, ui-monospace, monospace;
   cursor: pointer;
-  transition: background 0.15s ease;
 }
 
-.term-btn-prompt {
-  color: #a3be8c;
-  font-weight: 700;
+.term-btn-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .term-btn:hover {
-  background: #3b4252;
+  color: #1f1f1f;
 }
 
 .term-btn:focus-visible {
