@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 306" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="306" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<text x="16" y="24" font-size="11" fill="#555" text-anchor="start" font-weight="600">Phase</text>
+<text x="170" y="24" font-size="11" fill="#555" text-anchor="start" font-weight="600">Model input</text>
+<text x="420" y="24" font-size="11" fill="#555" text-anchor="start" font-weight="600">KV cache after the step</text>
+<text x="16" y="54" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Prefill</text>
+<text x="16" y="70" font-size="11" fill="#555" text-anchor="start">1 pass, all prompt tokens</text>
+<rect x="170" y="40" width="36" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="188.0" y="57.0" text-anchor="middle" font-weight="600">The</text>
+<rect x="210" y="40" width="36" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="228.0" y="57.0" text-anchor="middle" font-weight="600">cat</text>
+<rect x="250" y="40" width="36" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="268.0" y="57.0" text-anchor="middle" font-weight="600">sat</text>
+<rect x="290" y="40" width="36" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="308.0" y="57.0" text-anchor="middle" font-weight="600">on</text>
+<rect x="330" y="40" width="36" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="348.0" y="57.0" text-anchor="middle" font-weight="600">the</text>
+<line x1="372" y1="53" x2="414" y2="53" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="420" y="40" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="441" y="40" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="462" y="40" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="483" y="40" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="504" y="40" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/>
+<text x="170" y="84" font-size="11" fill="#1f6feb" text-anchor="start">compute-bound</text>
+<text x="16" y="120" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Decode 1</text>
+<text x="16" y="136" font-size="11" fill="#555" text-anchor="start">1 pass, 1 new token</text>
+<rect x="170" y="106" width="36" height="26" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="188.0" y="123.0" text-anchor="middle" font-weight="600">mat</text>
+<text x="214" y="124" font-size="11" fill="#555" text-anchor="start">+ reads the cache</text>
+<line x1="372" y1="119" x2="414" y2="119" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="420" y="106" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="441" y="106" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="462" y="106" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="483" y="106" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="504" y="106" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="525" y="106" width="18" height="26" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="170" y="150" font-size="11" fill="#cf222e" text-anchor="start">memory-bound</text>
+<text x="16" y="186" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Decode 2</text>
+<text x="16" y="202" font-size="11" fill="#555" text-anchor="start">1 pass, 1 new token</text>
+<rect x="170" y="172" width="36" height="26" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="188.0" y="189.0" text-anchor="middle" font-weight="600">.</text>
+<text x="214" y="190" font-size="11" fill="#555" text-anchor="start">+ reads the cache</text>
+<line x1="372" y1="185" x2="414" y2="185" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="420" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="441" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="462" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="483" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="504" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="525" y="172" width="18" height="26" rx="3" fill="#ddeafe" stroke="#1f6feb"/><rect x="546" y="172" width="18" height="26" rx="3" fill="#dafbe1" stroke="#1a7f37"/>
+<text x="170" y="216" font-size="11" fill="#cf222e" text-anchor="start">memory-bound</text>
+<rect x="420" y="246" width="18" height="14" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="444" y="257" font-size="11" fill="#555" text-anchor="start">stored keys + values</text>
+<rect x="420" y="266" width="18" height="14" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="444" y="277" font-size="11" fill="#555" text-anchor="start">added this step</text>
+<text x="16" y="257" font-size="11.5" fill="#555" text-anchor="start">Decode only computes the new token’s q, k, v.</text>
+<text x="16" y="277" font-size="11.5" fill="#555" text-anchor="start">Everything earlier is read back from the cache,</text>
+<text x="16" y="293" font-size="11.5" fill="#555" text-anchor="start">so its cost is reading memory, not doing maths.</text>
+</svg>

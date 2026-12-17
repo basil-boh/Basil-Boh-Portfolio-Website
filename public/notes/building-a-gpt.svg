@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="470" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+  <g text-anchor="middle">
+    <!-- input -->
+    <text x="250" y="448" fill="#555">"The cat sat on the"</text>
+    <line x1="250" y1="434" x2="250" y2="414" stroke="#1f1f1f" marker-end="url(#k)"/>
+    <rect x="160" y="382" width="180" height="30" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="250" y="401" font-weight="600">Tokenizer → token ids</text>
+    <line x1="250" y1="382" x2="250" y2="364" stroke="#1f1f1f" marker-end="url(#k)"/>
+    <rect x="160" y="332" width="180" height="30" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="250" y="351" font-weight="600">Embedding + position</text>
+    <line x1="250" y1="332" x2="250" y2="306" stroke="#1f1f1f" marker-end="url(#k)"/>
+    <!-- block -->
+    <rect x="130" y="104" width="240" height="200" rx="8" fill="#fafafa" stroke="#1f6feb" stroke-dasharray="5 4"/>
+    <rect x="175" y="252" width="150" height="26" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="250" y="269">Layer norm</text>
+    <rect x="175" y="216" width="150" height="30" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="250" y="235" font-weight="600">Masked self-attention</text>
+    <circle cx="250" cy="198" r="8" fill="#fff" stroke="#1f1f1f"/><text x="250" y="202" font-size="13">+</text>
+    <rect x="175" y="156" width="150" height="26" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="250" y="173">Layer norm</text>
+    <rect x="175" y="120" width="150" height="30" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="250" y="139" font-weight="600">MLP (expand 4×)</text>
+  </g>
+  <!-- inner flow -->
+  <g stroke="#1f1f1f">
+    <line x1="250" y1="304" x2="250" y2="280" marker-end="url(#k)"/>
+    <line x1="250" y1="216" x2="250" y2="208" marker-end="url(#k)"/>
+    <line x1="250" y1="190" x2="250" y2="184" marker-end="url(#k)"/>
+  </g>
+  <!-- residual paths -->
+  <g fill="none" stroke="#cf222e">
+    <path d="M250 292 H350 V198 H260" marker-end="url(#k)"/>
+  </g>
+  <circle cx="250" cy="96" r="8" fill="#fff" stroke="#1f1f1f"/><text x="250" y="100" text-anchor="middle" font-size="13">+</text>
+  <path d="M250 120 V106" stroke="#1f1f1f" marker-end="url(#k)"/>
+  <path d="M242 198 H145 V96 H240" fill="none" stroke="#cf222e" marker-end="url(#k)"/>
+  <text x="358" y="246" fill="#cf222e" font-size="11">residual</text>
+  <text x="380" y="300" fill="#1f6feb" font-size="11" font-weight="600">× N blocks</text>
+  <!-- output -->
+  <line x1="250" y1="88" x2="250" y2="70" stroke="#1f1f1f" marker-end="url(#k)"/>
+  <rect x="160" y="38" width="180" height="30" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="250" y="57" text-anchor="middle" font-weight="600">Linear → softmax</text>
+  <!-- probabilities -->
+  <line x1="340" y1="53" x2="408" y2="53" stroke="#1f1f1f" marker-end="url(#k)"/>
+  <g font-size="11">
+    <text x="414" y="30" fill="#555">next-token probabilities</text>
+    <text x="414" y="50">mat</text><rect x="460" y="41" width="110" height="11" fill="#1f6feb"/><text x="576" y="50" fill="#555">0.41</text>
+    <text x="414" y="66">floor</text><rect x="460" y="57" width="48" height="11" fill="#1f6feb" opacity=".6"/><text x="514" y="66" fill="#555">0.18</text>
+    <text x="414" y="82">sofa</text><rect x="460" y="73" width="30" height="11" fill="#1f6feb" opacity=".45"/><text x="496" y="82" fill="#555">0.11</text>
+    <text x="414" y="98">…</text><text x="460" y="98" fill="#555">50k+ entries</text>
+  </g>
+  <g font-size="11" fill="#555">
+    <text x="414" y="232">each token looks only at</text>
+    <text x="414" y="246">earlier tokens (causal mask)</text>
+    <text x="414" y="140">per-token network;</text>
+    <text x="414" y="154">most parameters live here</text>
+  </g>
+</svg>

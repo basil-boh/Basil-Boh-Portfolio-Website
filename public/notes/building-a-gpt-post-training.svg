@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="270" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="16" y="40" width="104" height="56" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="68.0" y="64.0" text-anchor="middle" font-weight="600">Base model</text><text x="68.0" y="80.0" text-anchor="middle" font-size="11" fill="#555">continues text</text>
+<rect x="140" y="40" width="120" height="56" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="200.0" y="56.0" text-anchor="middle" font-weight="600">SFT</text><text x="200.0" y="72.0" text-anchor="middle" font-size="11" fill="#555">human-written</text><text x="200.0" y="88.0" text-anchor="middle" font-size="11" fill="#555">conversations</text>
+<rect x="280" y="40" width="120" height="56" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="340.0" y="56.0" text-anchor="middle" font-weight="600">Preferences</text><text x="340.0" y="72.0" text-anchor="middle" font-size="11" fill="#555">RLHF (reward model</text><text x="340.0" y="88.0" text-anchor="middle" font-size="11" fill="#555">+ PPO) or DPO</text>
+<rect x="420" y="40" width="104" height="56" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="472.0" y="56.0" text-anchor="middle" font-weight="600">RL</text><text x="472.0" y="72.0" text-anchor="middle" font-size="11" fill="#555">maths &amp; code</text><text x="472.0" y="88.0" text-anchor="middle" font-size="11" fill="#555">tests as reward</text>
+<rect x="544" y="40" width="80" height="56" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="584.0" y="72.0" text-anchor="middle" font-weight="600">Assistant</text>
+<line x1="120" y1="68" x2="138" y2="68" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="260" y1="68" x2="278" y2="68" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="400" y1="68" x2="418" y2="68" stroke="#1f1f1f" marker-end="url(#k)"/>
+<line x1="524" y1="68" x2="542" y2="68" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="200" y="116" font-size="11" fill="#555" text-anchor="middle">learns the format</text>
+<text x="340" y="116" font-size="11" fill="#555" text-anchor="middle">learns what people prefer</text>
+<text x="472" y="116" font-size="11" fill="#555" text-anchor="middle">learns to reason</text>
+<text x="16" y="150" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Same prompt, before and after:</text>
+<rect x="16" y="162" width="300" height="70" rx="5" fill="#fafafa" stroke="#d0d0d0"/><text x="28" y="182" font-size="11" fill="#555" text-anchor="start">User: What is the capital of France?</text>
+<text x="28" y="202" font-size="11" fill="#cf222e" text-anchor="start">Base: What is the capital of Germany?</text>
+<text x="28" y="220" font-size="11" fill="#cf222e" text-anchor="start">What is the capital of Spain? …</text>
+<rect x="324" y="162" width="300" height="70" rx="5" fill="#fafafa" stroke="#d0d0d0"/><text x="336" y="182" font-size="11" fill="#555" text-anchor="start">User: What is the capital of France?</text>
+<text x="336" y="202" font-size="11" fill="#1a7f37" text-anchor="start">Assistant: Paris.</text>
+<text x="16" y="256" font-size="11.5" fill="#555" text-anchor="start">The base model isn’t wrong: a list of quiz questions is a likely continuation. Post-training changes what “likely” means.</text>
+</svg>

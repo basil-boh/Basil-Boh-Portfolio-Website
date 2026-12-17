@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="330" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a7f37"/></marker></defs>
+  <g text-anchor="middle">
+    <rect x="16" y="120" width="72" height="44" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="52" y="146" font-weight="600">Clients</text>
+    <rect x="110" y="112" width="96" height="60" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="158" y="136" font-weight="600">API gateway</text><text x="158" y="152" font-size="11" fill="#555">auth · rate limits</text><text x="158" y="165" font-size="11" fill="#555">token metering</text>
+    <rect x="228" y="112" width="86" height="60" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="271" y="136" font-weight="600">Router</text><text x="271" y="152" font-size="11" fill="#555">prefix affinity</text><text x="271" y="165" font-size="11" fill="#555">load</text>
+  </g>
+  <g stroke="#1f1f1f" marker-end="url(#k)">
+    <line x1="88" y1="136" x2="108" y2="136"/>
+    <line x1="206" y1="136" x2="226" y2="136"/>
+    <line x1="314" y1="130" x2="342" y2="88"/>
+    <line x1="314" y1="155" x2="342" y2="232"/>
+  </g>
+  <!-- replica 1 -->
+  <rect x="344" y="20" width="276" height="140" rx="8" fill="#fafafa" stroke="#1f6feb"/>
+  <text x="356" y="38" font-weight="600" fill="#1f6feb">Model replica</text>
+  <g text-anchor="middle">
+    <rect x="352" y="50" width="122" height="44" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="413" y="69" font-weight="600">Scheduler</text><text x="413" y="85" font-size="11" fill="#555">continuous batching</text>
+    <rect x="490" y="50" width="118" height="44" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="549" y="69" font-weight="600">GPUs</text><text x="549" y="85" font-size="11" fill="#555">prefill · decode</text>
+    <rect x="490" y="106" width="118" height="42" rx="12" fill="#fff" stroke="#1f1f1f"/><text x="549" y="124" font-weight="600">KV cache</text><text x="549" y="139" font-size="11" fill="#555">paged blocks</text>
+    <rect x="356" y="106" width="110" height="42" rx="12" fill="#fff" stroke="#1f1f1f"/><text x="411" y="124" font-weight="600">Weights</text><text x="411" y="139" font-size="11" fill="#555">sharded, quantised</text>
+  </g>
+  <g stroke="#1f1f1f" marker-end="url(#k)">
+    <line x1="474" y1="72" x2="488" y2="72"/>
+    <line x1="549" y1="94" x2="549" y2="104"/>
+    <line x1="466" y1="120" x2="488" y2="92"/>
+  </g>
+  <!-- replica 2 (faded) -->
+  <rect x="344" y="176" width="276" height="96" rx="8" fill="#fafafa" stroke="#1f6feb" stroke-dasharray="5 4"/>
+  <text x="356" y="196" font-weight="600" fill="#1f6feb">Model replica</text>
+  <text x="356" y="216" fill="#555" font-size="11">same layout; autoscaled on queue depth</text>
+  <text x="356" y="232" fill="#555" font-size="11">and KV cache usage</text>
+  <!-- streaming back -->
+  <path d="M620 72 H630 V300 H52 V166" fill="none" stroke="#1a7f37" marker-end="url(#g)"/>
+  <text x="190" y="294" fill="#1a7f37" font-size="11">tokens stream back as they're generated (SSE / WebSocket)</text>
+  <text x="16" y="322" fill="#555">Decode reads every weight per step, so batching many requests per read is where throughput comes from.</text>
+</svg>

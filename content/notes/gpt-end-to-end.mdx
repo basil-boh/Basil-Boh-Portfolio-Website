@@ -1,0 +1,202 @@
+---
+id: AI-01
+title: "GPT, end to end"
+date: "2026.12"
+sections: ["AI, ML & LLMs", "System design"]
+order: 1
+tags: [llm, transformers, ml systems, system design]
+excerpt: "What a GPT is, how it's trained, and the systems needed to serve it: the model, the training run, post-training, and inference."
+---
+
+A **GPT** (Generative Pre-trained Transformer) is a function that takes a sequence of tokens and returns a probability for every possible next token. That is all it does. Chat, code and reasoning all come from calling it in a loop: pick a token, append it, run it again.
+
+Building one is four separate problems, and this note is grouped around them:
+
+1. **The model.** The transformer architecture: what happens to a token on its way through.
+2. **Training.** Turning trillions of tokens of text into weights, across thousands of GPUs.
+3. **Post-training.** Turning a text predictor into an assistant that follows instructions.
+4. **Serving.** Running it for many users at once, fast and cheaply.
+
+The first three are mostly ML. The last is mostly systems engineering, and it's where most of the day-to-day work is.
+
+![The four stages in a row: architecture, pre-training, post-training and serving. Pre-training turns random weights into a base model, post-training turns the base model into an assistant, and serving runs those weights unchanged.](/notes/building-a-gpt-overview.svg)
+
+## Part 1: The model
+
+![A decoder-only transformer. Text is split into tokens and turned into embedding vectors. These pass through N identical blocks, each with masked self-attention and an MLP, both wrapped in a residual connection with layer norm. A final linear layer and softmax give a probability for every token in the vocabulary.](/notes/building-a-gpt.svg)
+
+### Tokenisation
+
+Models work on numbers, not text. A **tokenizer** splits text into pieces from a fixed vocabulary (typically 50k to 200k entries) and maps each to an integer id. Most use **byte-pair encoding (BPE)**: start from single bytes and repeatedly merge the most frequent adjacent pair into a new token. Common words become one token, rare words split into several, and any byte sequence can still be encoded.
+
+Tokenisation explains a lot of odd model behaviour. "How many r's in strawberry" is hard when the model sees `straw` + `berry`, not letters. Prices and context limits are counted in tokens, roughly ¾ of an English word each.
+
+### Embeddings and position
+
+Each token id indexes a row of an **embedding matrix**, giving a vector of `d_model` numbers (768 in GPT-2 small, over 10,000 in the largest models). This vector is the token's representation, and every layer after this reads and updates it.
+
+Attention by itself doesn't know word order, so position has to be added. GPT-2 learned a separate vector per position. Most modern models use **RoPE** (rotary position embeddings), which rotates the query and key vectors by an angle that depends on position, so attention scores depend on the *distance* between tokens. It also stretches to longer contexts more gracefully.
+
+### Self-attention
+
+Attention is how tokens share information. For each token, the layer computes three vectors from its current representation:
+
+- a **query** `q`: what am I looking for?
+- a **key** `k`: what do I contain?
+- a **value** `v`: what do I pass on if selected?
+
+A token's output is a weighted average of every earlier token's value, weighted by how well its query matches their keys: `softmax(q·Kᵀ / √d) · V`. Dividing by `√d` keeps the dot products from growing with dimension and saturating the softmax.
+
+In a GPT the attention is **causal**: a mask stops each token from seeing tokens after it. That is what makes it a *generator*: the output at position `t` can only depend on tokens `0…t`, so one forward pass over a sentence trains the model on every next-token prediction in it at once.
+
+![An attention matrix for "The cat sat on the". Each row is a token, each column a token it can look at. The upper triangle is greyed out by the causal mask. The row for "sat" puts weight 0.6 on "cat", 0.25 on itself and 0.15 on "The", and its new vector is that weighted sum of their values.](/notes/building-a-gpt-attention.svg)
+
+**Multi-head attention** runs several smaller attentions in parallel (12 heads of 64 dimensions instead of one of 768). Different heads learn different jobs: one tracks the previous token, one matches brackets, one copies a name from earlier.
+
+Attention costs `O(n²)` in sequence length, since every token compares itself with every earlier one. That quadratic term is why long context is expensive, and why so much engineering goes into it.
+
+### The MLP
+
+After attention, each token goes through a small two-layer network on its own: expand to about 4× the width, apply a non-linearity (GELU or SwiGLU), project back. Attention moves information *between* tokens; the MLP processes it *within* each one. About two thirds of the parameters live here, and this is where most factual knowledge seems to be stored.
+
+### Residuals and normalisation
+
+Each sub-layer *adds* its output to its input instead of replacing it: `x = x + attention(norm(x))`, then `x = x + mlp(norm(x))`. This **residual stream** gives gradients a direct path through a hundred layers, and lets each layer make a small edit rather than rebuild the representation. **Layer norm** (or the cheaper RMSNorm) before each sub-layer keeps activations at a stable scale so training doesn't blow up.
+
+### Stacking and the output head
+
+A GPT is the same block repeated `N` times (12 in GPT-2 small, around 100 in frontier models). After the last block, a linear layer maps each token's vector to one score (**logit**) per vocabulary entry, and a **softmax** turns those into probabilities.
+
+Size is set by a few numbers: layers, `d_model`, heads, and context length. Parameters scale roughly as `12 · layers · d_model²`.
+
+### Mixture of experts
+
+Many large models replace the single MLP with **mixture of experts (MoE)**: many MLPs ("experts") plus a small **router** that sends each token to the top 1 or 2. The model holds far more parameters, but each token only pays compute for a few. The cost moves to memory and communication: every expert has to sit on some GPU, and tokens get shuffled between GPUs to reach theirs.
+
+## Part 2: Training
+
+### The objective
+
+Pre-training is self-supervised: take real text, and at every position ask the model to predict the next token. The loss is **cross-entropy**, the negative log of the probability the model gave the correct token. No labels are needed; the internet is the dataset.
+
+Driving that loss down on enough text forces the model to learn grammar, facts, and some reasoning, because all of those help predict what comes next.
+
+### Data
+
+Data quality matters as much as model size. A typical pipeline:
+
+- **Collect** web crawls, books, code, papers, and so on.
+- **Filter**: strip boilerplate, drop low-quality pages (often with a small classifier), remove personal data and toxic content.
+- **Deduplicate** with MinHash or exact hashing. Repeated text wastes compute and makes the model memorise.
+- **Mix**: choose how much of each source to include, and keep evaluation benchmarks out of the training set.
+- **Tokenise and pack** documents into fixed-length sequences, sharded so thousands of workers can stream them in parallel.
+
+### Optimisation
+
+- **Optimiser:** AdamW, which keeps a running mean and variance of each parameter's gradient and adapts the step size per parameter.
+- **Learning rate schedule:** a short linear **warm-up**, then a slow decay (cosine or linear) toward zero. Starting at full learning rate tends to diverge.
+- **Mixed precision:** compute in bf16 (or fp8) and keep a master copy of the weights in fp32. Roughly halves memory and doubles throughput.
+- **Gradient clipping** caps update size so one bad batch can't wreck the run.
+- Watch the loss curve for **spikes**. The usual fix is rewinding to a checkpoint and skipping the offending data.
+
+### Scaling laws
+
+Loss falls smoothly and predictably as a power law in parameters, data and compute. This lets you run small experiments and extrapolate how a model 100× larger will do *before* paying for it. The **Chinchilla** result says that for a fixed compute budget, parameters and training tokens should grow together, around 20 tokens per parameter. In practice models are now trained on far more than that, because a smaller model trained longer is cheaper to *serve*.
+
+A rough cost estimate: training takes about `6 · parameters · tokens` floating-point operations.
+
+### Distributed training
+
+A large model doesn't fit on one GPU. Its weights, gradients and optimiser state together take around 16 bytes per parameter, so 70B parameters is over a terabyte before counting activations. Training splits the work along several axes at once:
+
+- **Data parallel.** Each GPU holds a full copy of the model and trains on a different batch; gradients are averaged with an **all-reduce** after every step.
+- **Sharded data parallel (ZeRO / FSDP).** Like data parallel, but weights, gradients and optimiser state are split across GPUs and gathered just in time. Removes the duplicated memory.
+- **Tensor parallel.** Split individual matrix multiplications across GPUs in one server. Needs very fast links (NVLink), so it stays inside a node.
+- **Pipeline parallel.** Put different layers on different machines and stream micro-batches through them like an assembly line.
+- **Expert parallel.** For MoE, put different experts on different GPUs.
+
+![Three ways to split training. Data parallel: every GPU holds the full model, trains on its own batch, and gradients are averaged with all-reduce. Tensor parallel: one weight matrix is split into slices across GPUs. Pipeline parallel: layers 1–4, 5–8 and 9–12 sit on different GPUs and micro-batches flow through them in turn.](/notes/building-a-gpt-parallelism.svg)
+
+At thousands of GPUs, something fails every few hours. So you **checkpoint** regularly (asynchronously, so training doesn't pause), detect and swap out bad nodes automatically, and make restarts fast. The real metric is **goodput**: the fraction of time actually making progress.
+
+## Part 3: Post-training
+
+A pre-trained model continues text; it doesn't answer questions. Ask it one and it might reply with three more questions, because that's what the internet looks like. Post-training fixes this.
+
+- **Supervised fine-tuning (SFT).** Train on tens of thousands of high-quality example conversations written by people. The model learns the format and tone of an assistant.
+- **Reward model + RLHF.** Show people two answers and ask which is better. Train a **reward model** to predict those preferences, then use reinforcement learning (PPO) to push the model toward higher-reward answers, with a penalty for drifting too far from the SFT model.
+- **DPO** (direct preference optimisation) gets a similar result straight from the preference pairs, with no separate reward model or RL loop. Simpler and more stable.
+- **RL on verifiable tasks.** For maths and code, reward is just whether the answer is correct or the tests pass. Training on this with long chains of thought is what produces "reasoning" models.
+
+![The post-training pipeline: base model, then SFT on human-written conversations, then preference training (RLHF or DPO), then RL on maths and code, giving an assistant. Below, the same question to both: the base model replies with more quiz questions, the assistant answers "Paris."](/notes/building-a-gpt-post-training.svg)
+
+### Evaluation
+
+Run evals throughout, not just at the end: held-out loss, benchmarks (knowledge, maths, code), safety tests, and human or model-graded comparisons. Treat benchmark scores with suspicion if there's any chance the test data leaked into training.
+
+## Part 4: Serving
+
+![The serving path. Clients connect to an API gateway that handles auth and rate limits. A router sends each request to a model replica. Inside a replica a scheduler does continuous batching, the GPUs run prefill and decode, and a paged KV cache holds attention state. Tokens stream back to the client as they are generated.](/notes/building-a-gpt-serving.svg)
+
+### How generation works
+
+Generating a reply happens in two phases with very different costs:
+
+- **Prefill.** Process the whole prompt in one forward pass. Lots of parallel work, so it is **compute-bound** and GPUs run near full speed.
+- **Decode.** Generate one token per forward pass, over and over. Each step does little arithmetic but has to read *all* the weights from GPU memory, so it is **memory-bandwidth-bound**. A 70B model in 16-bit reads 140 GB of weights for every single token.
+
+The two numbers users feel are **time to first token (TTFT)**, dominated by prefill and queueing, and **time per output token (TPOT)**, set by decode.
+
+### Choosing the next token
+
+The model returns probabilities; a **sampler** picks one.
+
+- **Greedy:** always the most likely token. Deterministic, but repetitive.
+- **Temperature:** divide logits by `T` before softmax. Below 1 sharpens toward the top choice; above 1 flattens toward randomness.
+- **Top-k / top-p (nucleus):** only sample from the `k` most likely tokens, or the smallest set whose probabilities add to `p`. Cuts off the long tail of nonsense.
+- **Constrained decoding:** mask out tokens that would break a grammar, to guarantee valid JSON or a fixed schema.
+
+### The KV cache
+
+Without care, every decode step would recompute keys and values for the whole conversation. Instead, each layer's keys and values are stored once and reused: the **KV cache**. Each new token computes only its own `q`, `k` and `v` and attends over the cache.
+
+![Prefill runs all five prompt tokens in one pass and fills five KV cache slots; this is compute-bound. Each decode step runs one new token, reads the whole cache and adds one slot; this is memory-bound.](/notes/building-a-gpt-kv-cache.svg)
+
+The cache is big. It grows with layers × heads × sequence length × batch size, and at long contexts it can be bigger than the model. Most serving optimisations are about fitting more of it in GPU memory:
+
+- **Paged attention** (vLLM) stores the cache in fixed-size blocks, like virtual memory pages, instead of one contiguous buffer per request. No wasted pre-allocation, no fragmentation, and requests with the same prefix can share blocks.
+- **Prefix caching** keeps the KV cache for common prefixes (system prompts, long documents) so the next request skips their prefill.
+- **Grouped-query attention (GQA)** lets several query heads share one key/value head, shrinking the cache 4 to 8× at little quality cost.
+
+### Batching
+
+Since decode is bound by reading weights, serving 64 users costs almost the same per step as serving one: the weights are read once and used for everyone. Batching is where the economics come from.
+
+Static batching waits until every request in a batch finishes, so short replies sit idle behind long ones. **Continuous batching** schedules at the level of single steps: after every token, finished requests leave and queued ones join. This typically raises throughput several times over. Many systems also run prefill and decode on **separate GPU pools** (disaggregated serving) so long prompts don't stall everyone else's token stream.
+
+![Two timelines of four batch slots over 12 decode steps. With static batching, slots sit idle after short requests finish until the longest one ends, and new requests R5 to R8 only start at step 10. With continuous batching, each slot is refilled the step it frees up, so the slots stay busy and 10 requests finish instead of 8.](/notes/building-a-gpt-batching.svg)
+
+### Making each step cheaper
+
+- **Quantisation:** store weights in 8 or 4 bits instead of 16. Less memory to read per token means faster decode, and a model fits on fewer GPUs.
+- **Speculative decoding:** a small, fast draft model guesses the next few tokens, and the big model checks them all in a single forward pass. Accepted tokens come almost for free; the output is the same as the big model would have produced.
+- **FlashAttention:** compute attention in tiles that stay in fast on-chip memory instead of writing the full `n × n` score matrix out to GPU memory. Same result, much less memory traffic.
+- **Fused kernels and CUDA graphs** to cut per-step launch overhead.
+
+### The system around the model
+
+The GPU workers are one tier in an ordinary distributed system:
+
+- **API gateway:** authentication, rate limits per key (measured in tokens, not requests), usage metering for billing.
+- **Router / load balancer:** picks a replica. Routing by **prefix affinity** (sending requests that share a system prompt to the same replica) turns prefix caching into real savings.
+- **Scheduler per replica:** admits requests, runs continuous batching, and pre-empts or queues when KV memory runs out.
+- **Streaming:** send tokens back as they are generated, over server-sent events or WebSockets, so users see output after TTFT rather than after the whole reply.
+- **Autoscaling** on queue depth and KV cache usage, not CPU. GPUs are slow to start and model weights take minutes to load, so keep warm capacity and scale ahead of demand.
+- **Safety and policy layer:** input and output classifiers, plus logging for abuse review.
+- **Observability:** TTFT and TPOT percentiles, tokens per second per GPU, cache hit rate, queue time, and cost per million tokens.
+
+Retrieval (RAG), tool calls and agents sit one layer above this: an application that calls the model repeatedly and feeds it search results or tool output as more tokens in the context.
+
+## The short version
+
+A GPT is a stack of attention and MLP blocks trained to predict the next token. Scale and data quality decide how good it is; post-training decides how it behaves. Serving is a memory problem: decode is bound by reading weights and the KV cache, so nearly every inference trick either batches more requests per weight read or makes the weights and cache smaller.

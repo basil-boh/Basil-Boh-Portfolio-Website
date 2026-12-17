@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 176" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="176" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<text x="86.0" y="34" font-size="11" fill="#555" text-anchor="middle" font-weight="600">Part 1</text>
+<rect x="20" y="44" width="132" height="64" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="86.0" y="64.0" text-anchor="middle" font-weight="600">Architecture</text><text x="86.0" y="80.0" text-anchor="middle" font-size="11" fill="#555">transformer blocks</text><text x="86.0" y="96.0" text-anchor="middle" font-size="11" fill="#555">tokenizer</text>
+<text x="242.0" y="34" font-size="11" fill="#555" text-anchor="middle" font-weight="600">Part 2</text>
+<rect x="176" y="44" width="132" height="64" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="242.0" y="64.0" text-anchor="middle" font-weight="600">Pre-training</text><text x="242.0" y="80.0" text-anchor="middle" font-size="11" fill="#555">next-token prediction</text><text x="242.0" y="96.0" text-anchor="middle" font-size="11" fill="#555">trillions of tokens</text>
+<text x="398.0" y="34" font-size="11" fill="#555" text-anchor="middle" font-weight="600">Part 3</text>
+<rect x="332" y="44" width="132" height="64" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="398.0" y="64.0" text-anchor="middle" font-weight="600">Post-training</text><text x="398.0" y="80.0" text-anchor="middle" font-size="11" fill="#555">SFT · RLHF / DPO</text><text x="398.0" y="96.0" text-anchor="middle" font-size="11" fill="#555">RL on maths &amp; code</text>
+<text x="554.0" y="34" font-size="11" fill="#555" text-anchor="middle" font-weight="600">Part 4</text>
+<rect x="488" y="44" width="132" height="64" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="554.0" y="64.0" text-anchor="middle" font-weight="600">Serving</text><text x="554.0" y="80.0" text-anchor="middle" font-size="11" fill="#555">KV cache · batching</text><text x="554.0" y="96.0" text-anchor="middle" font-size="11" fill="#555">streaming API</text>
+<line x1="152" y1="76" x2="174" y2="76" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="164.0" y="132" font-size="11" fill="#555" text-anchor="middle">random weights</text>
+<line x1="308" y1="76" x2="330" y2="76" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="320.0" y="132" font-size="11" fill="#555" text-anchor="middle">base model</text>
+<line x1="464" y1="76" x2="486" y2="76" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="476.0" y="132" font-size="11" fill="#555" text-anchor="middle">assistant</text>
+<text x="20" y="160" font-size="12" fill="#555" text-anchor="start">Each stage hands the next one a set of weights. Serving never changes them; it only runs them.</text>
+</svg>

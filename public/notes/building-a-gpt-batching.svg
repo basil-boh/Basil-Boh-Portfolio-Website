@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 374" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="374" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<text x="16" y="30" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Static batching: new requests wait for the slowest one</text>
+<text x="86" y="56" font-size="11" fill="#555" text-anchor="end">slot 1</text>
+<rect x="96" y="40" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="40" width="158" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="176.0" y="55" font-size="11" fill="#1f1f1f" text-anchor="middle">R1</text>
+<rect x="497" y="40" width="78" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="536.0" y="55" font-size="11" fill="#1f1f1f" text-anchor="middle">R5</text>
+<text x="86" y="84" font-size="11" fill="#555" text-anchor="end">slot 2</text>
+<rect x="96" y="68" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="68" width="398" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="296.0" y="83" font-size="11" fill="#1f1f1f" text-anchor="middle">R2</text>
+<rect x="497" y="68" width="78" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="536.0" y="83" font-size="11" fill="#1f1f1f" text-anchor="middle">R6</text>
+<text x="86" y="112" font-size="11" fill="#555" text-anchor="end">slot 3</text>
+<rect x="96" y="96" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="96" width="238" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="216.0" y="111" font-size="11" fill="#1f1f1f" text-anchor="middle">R3</text>
+<rect x="497" y="96" width="78" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="536.0" y="111" font-size="11" fill="#1f1f1f" text-anchor="middle">R7</text>
+<text x="86" y="140" font-size="11" fill="#555" text-anchor="end">slot 4</text>
+<rect x="96" y="124" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="124" width="118" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="156.0" y="139" font-size="11" fill="#1f1f1f" text-anchor="middle">R4</text>
+<rect x="497" y="124" width="78" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="536.0" y="139" font-size="11" fill="#1f1f1f" text-anchor="middle">R8</text>
+
+<text x="296" y="140" font-size="11" fill="#999" text-anchor="middle">idle</text>
+<text x="376" y="56" font-size="11" fill="#999" text-anchor="middle">idle</text>
+<text x="16" y="180" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Continuous batching: a slot is refilled the step it frees up</text>
+<text x="86" y="206" font-size="11" fill="#555" text-anchor="end">slot 1</text>
+<rect x="96" y="190" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="190" width="158" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="176.0" y="205" font-size="11" fill="#1f1f1f" text-anchor="middle">R1</text>
+<rect x="257" y="190" width="198" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="356.0" y="205" font-size="11" fill="#1f1f1f" text-anchor="middle">R5</text>
+<rect x="457" y="190" width="118" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="516.0" y="205" font-size="11" fill="#1f1f1f" text-anchor="middle">R9</text>
+<text x="86" y="234" font-size="11" fill="#555" text-anchor="end">slot 2</text>
+<rect x="96" y="218" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="218" width="398" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="296.0" y="233" font-size="11" fill="#1f1f1f" text-anchor="middle">R2</text>
+<rect x="497" y="218" width="78" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="536.0" y="233" font-size="11" fill="#1f1f1f" text-anchor="middle">R10</text>
+<text x="86" y="262" font-size="11" fill="#555" text-anchor="end">slot 3</text>
+<rect x="96" y="246" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="246" width="238" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="216.0" y="261" font-size="11" fill="#1f1f1f" text-anchor="middle">R3</text>
+<rect x="337" y="246" width="238" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="456.0" y="261" font-size="11" fill="#1f1f1f" text-anchor="middle">R6</text>
+<text x="86" y="290" font-size="11" fill="#555" text-anchor="end">slot 4</text>
+<rect x="96" y="274" width="480" height="22" fill="#f4f4f4"/><rect x="97" y="274" width="118" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="156.0" y="289" font-size="11" fill="#1f1f1f" text-anchor="middle">R4</text>
+<rect x="217" y="274" width="198" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="316.0" y="289" font-size="11" fill="#1f1f1f" text-anchor="middle">R7</text>
+<rect x="417" y="274" width="158" height="22" rx="3" fill="#dafbe1" stroke="#1a7f37"/><text x="496.0" y="289" font-size="11" fill="#1f1f1f" text-anchor="middle">R8</text>
+
+<text x="96" y="320" font-size="10" fill="#999" text-anchor="middle">0</text>
+<text x="176" y="320" font-size="10" fill="#999" text-anchor="middle">2</text>
+<text x="256" y="320" font-size="10" fill="#999" text-anchor="middle">4</text>
+<text x="336" y="320" font-size="10" fill="#999" text-anchor="middle">6</text>
+<text x="416" y="320" font-size="10" fill="#999" text-anchor="middle">8</text>
+<text x="496" y="320" font-size="10" fill="#999" text-anchor="middle">10</text>
+<text x="576" y="320" font-size="10" fill="#999" text-anchor="middle">12</text>
+<text x="336.0" y="336" font-size="11" fill="#555" text-anchor="middle">decode steps →</text>
+<text x="16" y="360" font-size="11.5" fill="#555" text-anchor="start">Same GPU, same 12 steps: static batching leaves slots idle and finishes 8 requests; continuous finishes 10.</text>
+</svg>
