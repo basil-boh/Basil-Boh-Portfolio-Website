@@ -1,0 +1,109 @@
+---
+id: BE-09
+title: "Rate limiting"
+date: "2026.12"
+sections: ["Backend & distributed systems", "System design"]
+order: 9
+tags: [APIs, reliability, algorithms]
+excerpt: "Capping how many requests a client can make in a period of time: the algorithms, and how to enforce one limit across many servers."
+---
+
+A **rate limiter** caps how many requests a client can make in a given time: 100 requests per minute per API key, 5 login attempts per hour per account, 1 million tokens per minute for an LLM API. Requests over the limit are rejected straight away, usually with HTTP `429 Too Many Requests`, instead of being allowed to slow everything down.
+
+It exists for a few reasons:
+
+- **Protection.** One buggy client in a retry loop shouldn't take the service down for everyone else.
+- **Fairness.** Shared capacity gets split between tenants instead of going to whoever sends fastest.
+- **Cost.** Every request might cost money downstream (GPU time, a paid third-party API).
+- **Security.** Slows down password guessing, scraping and card testing.
+
+![Clients send requests to an API gateway. The gateway's rate limiter checks and updates a counter in a shared Redis store. Requests under the limit go through to the services; requests over it get 429 Too Many Requests with a Retry-After header.](/notes/rate-limiting.svg)
+
+## What to limit by
+
+A limit is a **key**, a **rate** and a **window**. The key decides whose budget a request spends:
+
+- **API key or user id**, the usual choice for authenticated APIs.
+- **IP address** for anonymous traffic. Imperfect: many users can share one IP (an office, a mobile carrier), and one attacker can have many.
+- **Endpoint**, since an expensive search deserves a lower limit than a cheap read.
+- **Combinations**, such as per user *and* a global cap, or per account per endpoint.
+
+Tiers are just different rates per key: free users get 60 a minute, paid users 1,000.
+
+## The algorithms
+
+### Fixed window counter
+
+Split time into fixed windows (12:00:00 to 12:00:59, and so on) and keep one counter per key per window. Increment on each request; reject once it passes the limit. In Redis this is one `INCR` on a key like `rl:user42:1200` plus an expiry.
+
+It's cheap and simple, but it has an edge problem: a client can send the full limit at the end of one window and the full limit again at the start of the next. That's twice the intended rate within a couple of seconds.
+
+### Sliding window log
+
+Store the timestamp of every request (a Redis sorted set works well). On each new request, drop timestamps older than the window and count what's left. This is exact, with no edge problem, but it stores one entry per request, which gets expensive at high limits.
+
+### Sliding window counter
+
+A compromise that most production systems use. Keep the fixed-window counters, but estimate the rolling count by weighting the previous window by how much of it still overlaps:
+
+`estimate = current + previous × (1 − elapsed / window)`
+
+Twenty seconds into a minute, with 40 requests last minute and 30 so far this minute, the estimate is `30 + 40 × (40/60) ≈ 57`. It assumes the previous window's requests were spread evenly, which is close enough, and it needs only two counters per key.
+
+![Each circle is one request, with a limit of 5 per minute. Top: a fixed window. A client sends 5 requests late in one window and 5 more just after the next one starts, and all 10 get through in 35 seconds. Bottom: a sliding window counter with the same requests. The last 60 seconds already hold 5, so all 5 of the second burst are rejected.](/notes/rate-limiting-windows.svg)
+
+### Token bucket
+
+Each key has a bucket holding up to `B` tokens, refilled at a steady `r` tokens per second. Each request takes one token; with none left, it's rejected. You don't need a timer: store the token count and the last refill time, and on each request add `r × (now − last)` tokens, capped at `B`.
+
+This separates two things a limit usually means: the **long-run rate** (`r`) and the **burst size** (`B`). A client that's been quiet can send `B` requests at once, which suits real traffic, such as a page load firing a dozen calls together. It's what AWS, Stripe and most API gateways use. Variable costs are easy too: an LLM API can charge one token of budget per model token, so a long prompt spends more.
+
+### Leaky bucket
+
+Requests go into a queue of fixed size and are processed at a constant rate, like water leaking out of a hole. If the queue is full, new requests are dropped. Unlike a token bucket, the output is perfectly smooth, which protects a downstream system that can't handle bursts at all. The cost is latency: requests wait in the queue instead of being answered or rejected at once.
+
+![Left: a token bucket. Tokens drip in at a steady rate up to a capacity B; each request takes one, so a burst can go through as long as tokens remain. Right: a leaky bucket. Requests join a queue of fixed size and leave at a constant rate; when the queue is full, new requests are dropped.](/notes/rate-limiting-buckets.svg)
+
+### Which to use
+
+- **Token bucket** by default: allows bursts, two numbers per key, easy to reason about.
+- **Sliding window counter** when the limit is stated as "N per minute" and you want it to behave like that.
+- **Leaky bucket** when you're protecting something that needs a steady input rate, such as a slow legacy system or an outbound email provider.
+- **Fixed window** when cheap and approximate is fine, such as daily quotas.
+
+## Across many servers
+
+With one server, the counters live in memory. With twenty servers behind a load balancer, each one sees only a twentieth of a client's traffic, so per-server counters let a client go twenty times over.
+
+**A shared store.** The usual answer is to keep the counters in Redis, which every server checks on each request. Two things matter:
+
+- **Atomicity.** "Read the count, check it, increment it" as three separate commands is a race: two servers can both read 99 and both allow request 100. Do it in a single step: `INCR` returns the new value, or run the whole token-bucket update as one Lua script so it runs atomically inside Redis.
+- **Latency and availability.** Every request now waits on a network call to Redis (well under a millisecond in the same data centre). If Redis goes down you must choose to **fail open** (allow everything, and risk overload) or **fail closed** (reject everything, and cause an outage). Most systems fail open, since the limiter is there to protect the service, not to become the thing that takes it down.
+
+**Local with sync.** At very high volume, each server enforces a share of the limit in memory and syncs with the others every second or so. This is faster and survives a store outage, at the cost of being slightly over the limit for a moment. Exact limits are rarely worth a network call on every request.
+
+**Shard by key.** Hash each key to one Redis node (see [consistent hashing](/notes/consistent-hashing)) so the counters spread across a cluster and no single node becomes the bottleneck.
+
+## Telling the client
+
+A rejection should tell the client what to do next:
+
+- Status `429 Too Many Requests`. Use `503` for "the whole service is overloaded", not "you specifically are over your limit".
+- A `Retry-After` header with the number of seconds to wait.
+- `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers on *every* response, so well-behaved clients can slow down before they hit the wall.
+
+On the client side, retry with **exponential back-off and jitter**: wait 1 s, 2 s, 4 s and so on, each plus a random amount. Without the jitter, every rejected client retries at the same moment and the spike repeats. If the request has side effects, send an [idempotency key](/notes/idempotency-keys) so a retry can't apply it twice.
+
+## Where it lives
+
+Usually in layers:
+
+1. **At the edge** (CDN or firewall): coarse per-IP limits to absorb floods before they reach your servers.
+2. **At the API gateway**: per-key limits and plan tiers. One place to configure them for every service.
+3. **In the service**: limits that need business knowledge, such as 5 password resets per account per hour.
+
+A rate limiter caps each client. It doesn't protect against *everyone* arriving at once within their limits. That needs **load shedding**: when the service itself is near capacity, reject low-priority work first, whoever sent it. The two are complementary.
+
+## The short version
+
+Pick a key (who) and a rate (how much). Use a token bucket unless you have a reason not to. Across many servers, keep counters in a shared store and update them atomically, and decide in advance whether to fail open. Return `429` with `Retry-After`, and have clients back off with jitter.

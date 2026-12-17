@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+  <rect width="640" height="280" fill="#fff"/>
+  <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker>
+  <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker></defs>
+<rect x="16" y="40" width="74" height="36" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="53.0" y="62.0" text-anchor="middle" font-weight="600">Client A</text>
+<line x1="90" y1="58" x2="150" y2="86" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="16" y="90" width="74" height="36" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="53.0" y="112.0" text-anchor="middle" font-weight="600">Client B</text>
+<line x1="90" y1="108" x2="150" y2="100" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="16" y="140" width="74" height="36" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="53.0" y="162.0" text-anchor="middle" font-weight="600">Client C</text>
+<line x1="90" y1="158" x2="150" y2="114" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="152" y="50" width="150" height="104" rx="8" fill="#fff3c4" stroke="#9a6700"/><text x="227" y="72" font-size="12" fill="#1f1f1f" text-anchor="middle" font-weight="600">API gateway</text>
+<rect x="166" y="82" width="122" height="58" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="227.0" y="99.0" text-anchor="middle" font-weight="600">Rate limiter</text><text x="227.0" y="115.0" text-anchor="middle" font-size="11" fill="#555">key → allow or</text><text x="227.0" y="131.0" text-anchor="middle" font-size="11" fill="#555">reject</text>
+<rect x="170" y="196" width="114" height="44" rx="12" fill="#fff" stroke="#1f1f1f"/><text x="227.0" y="214.0" text-anchor="middle" font-weight="600">Redis</text><text x="227.0" y="230.0" text-anchor="middle" font-size="11" fill="#555">shared counters</text>
+<line x1="214" y1="141" x2="214" y2="194" stroke="#1f1f1f" marker-end="url(#k)"/><line x1="240" y1="194" x2="240" y2="141" stroke="#1f1f1f" marker-end="url(#k)"/><text x="292" y="222" font-size="10.5" fill="#555" text-anchor="start">INCR rl:keyA:1200 → 57</text>
+<line x1="302" y1="84" x2="418" y2="84" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="360" y="76" font-size="11" fill="#1a7f37" text-anchor="middle">under limit</text>
+<rect x="420" y="58" width="92" height="52" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="466.0" y="88.0" text-anchor="middle" font-weight="600">Services</text>
+<path d="M302 130 H360 V140" fill="none" stroke="#cf222e"/><rect x="330" y="142" width="210" height="44" rx="5" fill="#ffebe9" stroke="#cf222e"/><text x="435.0" y="160.0" text-anchor="middle" font-weight="600">429 Too Many Requests</text><text x="435.0" y="176.0" text-anchor="middle" font-size="11" fill="#555">Retry-After: 12</text>
+<text x="546" y="170" font-size="11" fill="#cf222e" text-anchor="start">→ back to client</text>
+<text x="16" y="266" font-size="11.5" fill="#555" text-anchor="start">Every gateway instance reads and updates the same counter, so the limit holds across all of them.</text>
+</svg>
