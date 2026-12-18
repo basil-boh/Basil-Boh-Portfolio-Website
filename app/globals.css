@@ -586,3 +586,14 @@ a.title:hover {
     margin-bottom: -8px;
   }
 }
+
+/* Small AWS service icons inline with text (notes/aws-services). */
+.prose img.aws {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+  border: 0;
+  border-radius: 3px;
+  vertical-align: -3px;
+}

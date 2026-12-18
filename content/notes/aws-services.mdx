@@ -1,0 +1,94 @@
+---
+id: BE-10
+title: "AWS, the services you actually use"
+date: "2026.12"
+sections: ["Backend & distributed systems", "System design"]
+order: 10
+tags: [cloud, AWS, infrastructure]
+excerpt: "AWS has over 200 services. About twenty of them run most backends: what each one is for, and how they fit together."
+---
+
+AWS lists over 200 services, which makes it look harder than it is. Most backends are built from the same twenty or so, and nearly every one of them is a managed version of something you could run yourself: a server, a disk, a database, a queue. You pay AWS to handle the hardware, the patching, the replication and the failover.
+
+![A typical AWS web backend. Users reach Route 53 for DNS and CloudFront for cached content, with S3 holding static files. Requests go through an Application Load Balancer in a public subnet to containers on ECS Fargate in private subnets, spread over two availability zones. The containers use RDS (a primary with a standby in the other zone) and ElastiCache. They put slow jobs on an SQS queue that a Lambda function consumes. IAM, CloudWatch and Secrets Manager sit alongside everything.](/notes/aws-services.svg)
+
+## Regions and availability zones
+
+A **region** is a geographic area, such as `ap-southeast-1` (Singapore) or `us-east-1` (North Virginia). Each region has several **availability zones** (AZs): separate data centres with their own power and networking, a few kilometres apart and connected by fast links.
+
+The basic rule of building on AWS is to **spread across at least two AZs**, so that losing one data centre doesn't take you down. Most managed services do this for you, or with one setting. Going multi-region is much harder (data has to be replicated across long distances) and is usually only for disaster recovery or serving users far apart.
+
+## Compute
+
+- <img class="aws" src="/notes/aws/ec2.svg" alt="">**EC2** (Elastic Compute Cloud) is a virtual machine. You pick an instance type (CPU, memory, GPU), an OS image, and you manage everything above that. Pay per second while it runs. An <img class="aws" src="/notes/aws/autoscaling.svg" alt="">**Auto Scaling group** adds and removes instances based on load.
+- <img class="aws" src="/notes/aws/lambda.svg" alt="">**Lambda** runs a function in response to an event (an HTTP request, a file landing in S3, a message on a queue) and bills per millisecond of run time. No servers to manage and it scales to zero, but a run is capped at 15 minutes, and an idle function has a **cold start** of anywhere from tens of milliseconds to a few seconds when it's next called.
+- <img class="aws" src="/notes/aws/ecs.svg" alt="">**ECS** (Elastic Container Service) runs Docker containers. With <img class="aws" src="/notes/aws/fargate.svg" alt="">**Fargate** you don't manage the machines either: you say how much CPU and memory a container needs and AWS finds somewhere to run it. This is the usual home for a long-running API.
+- <img class="aws" src="/notes/aws/eks.svg" alt="">**EKS** is managed Kubernetes. Worth it when you already use Kubernetes or need its ecosystem; otherwise ECS is simpler.
+
+Rough rule: Lambda for event handlers and spiky, low-volume work; ECS on Fargate for services that are always on; EC2 when you need control of the machine (GPUs, special networking, licensed software).
+
+## Storage
+
+- <img class="aws" src="/notes/aws/s3.svg" alt="">**S3** (Simple Storage Service) is object storage: files in **buckets**, addressed by key, read and written over HTTP. It's designed for 11 nines of durability (99.999999999%) and has been strongly consistent since 2020, so a read straight after a write sees the new object. It holds static sites, user uploads, backups, logs and data lakes. **Storage classes** trade price against access speed, down to <img class="aws" src="/notes/aws/glacier.svg" alt="">Glacier for archives that take minutes to hours to retrieve.
+- <img class="aws" src="/notes/aws/ebs.svg" alt="">**EBS** (Elastic Block Store) is a network disk attached to one EC2 instance, like a hard drive. It lives in one AZ.
+- <img class="aws" src="/notes/aws/efs.svg" alt="">**EFS** is a shared network file system that many instances can mount at once.
+
+If you're unsure, it goes in S3.
+
+## Databases
+
+- <img class="aws" src="/notes/aws/rds.svg" alt="">**RDS** runs Postgres, MySQL and others for you: backups, patching, and a **Multi-AZ** standby that takes over automatically if the primary fails. **Read replicas** take read traffic off the primary. <img class="aws" src="/notes/aws/aurora.svg" alt="">**Aurora** is AWS's own Postgres- and MySQL-compatible engine, which stores six copies of the data across three AZs and fails over faster.
+- <img class="aws" src="/notes/aws/dynamodb.svg" alt="">**DynamoDB** is a key-value and document database with single-digit-millisecond reads at any scale. You design around access patterns: every item has a **partition key** (which decides where it's stored, as in [consistent hashing](/notes/consistent-hashing)) and an optional **sort key** for range queries. No joins. It's excellent when you know your queries up front, and painful when you don't.
+- <img class="aws" src="/notes/aws/elasticache.svg" alt="">**ElastiCache** is managed Redis or Memcached, for caching, sessions and shared counters such as [rate limits](/notes/rate-limiting).
+
+The default is RDS Postgres. Choose DynamoDB when the access patterns are simple and the scale or the latency requirement is large.
+
+## Networking
+
+- <img class="aws" src="/notes/aws/vpc.svg" alt="">**VPC** (Virtual Private Cloud) is your own private network inside AWS. You split it into **subnets**: **public** subnets can be reached from the internet, **private** subnets can't. Databases and app servers go in private subnets. **Security groups** are firewalls attached to each resource ("the database accepts port 5432 only from the app servers").
+- <img class="aws" src="/notes/aws/elb.svg" alt="">**ELB** (Elastic Load Balancing) spreads traffic across instances or containers. An **ALB** works at the HTTP level (it can route `/api` and `/images` to different services); an **NLB** works at the TCP level for raw speed or non-HTTP protocols.
+- <img class="aws" src="/notes/aws/route53.svg" alt="">**Route 53** is DNS. It can also route by health or latency, sending users to whichever region is up and closest.
+- <img class="aws" src="/notes/aws/cloudfront.svg" alt="">**CloudFront** is the CDN: copies of your content cached at edge locations around the world, in front of S3 or your load balancer.
+- <img class="aws" src="/notes/aws/apigateway.svg" alt="">**API Gateway** sits in front of Lambda (or anything else) and handles routing, auth, throttling and API keys.
+
+## Messaging
+
+These let services talk without waiting on each other (see [event-driven architecture](/notes/event-driven)).
+
+- <img class="aws" src="/notes/aws/sqs.svg" alt="">**SQS** (Simple Queue Service) is a queue. Producers put messages in; consumers pull them out, process them and delete them. A message being worked on is hidden for a **visibility timeout**, and if it isn't deleted in time it reappears for someone else. Standard queues deliver **at least once** in rough order, so consumers must be [idempotent](/notes/idempotency-keys); **FIFO** queues keep strict order and remove duplicates, with lower throughput. Messages that keep failing go to a **dead-letter queue** to look at later.
+- <img class="aws" src="/notes/aws/sns.svg" alt="">**SNS** (Simple Notification Service) is publish-subscribe: one message is pushed to every subscriber. The classic pattern is **fan-out**, with one SNS topic feeding several SQS queues, one per service that cares.
+- <img class="aws" src="/notes/aws/eventbridge.svg" alt="">**EventBridge** is an event bus with rules: "send every `order.placed` event over $1,000 to the fraud service". It also takes events from AWS itself and from SaaS tools, and can run things on a schedule.
+- <img class="aws" src="/notes/aws/kinesis.svg" alt="">**Kinesis** is a stream, like Kafka: an ordered log that many consumers can read and replay, for high-volume data such as clickstreams and logs. (AWS also offers managed Kafka as <img class="aws" src="/notes/aws/msk.svg" alt="">**MSK**.)
+
+Queue if one worker should do each job. SNS or EventBridge if several services should each hear about it. Kinesis if you need ordering and replay at high volume.
+
+## Security and identity
+
+- <img class="aws" src="/notes/aws/iam.svg" alt="">**IAM** (Identity and Access Management) decides who can do what. **Policies** are JSON documents ("may read objects in bucket X"). **Roles** are identities that services take on: your Lambda function gets a role that allows exactly what it needs, and AWS hands it short-lived credentials automatically. Prefer roles to long-lived access keys, and grant the least privilege that works. Most AWS security incidents are an IAM mistake or a public S3 bucket.
+- <img class="aws" src="/notes/aws/kms.svg" alt="">**KMS** (Key Management Service) holds encryption keys. Most services encrypt data with KMS keys with one setting.
+- <img class="aws" src="/notes/aws/secretsmanager.svg" alt="">**Secrets Manager** stores database passwords and API keys, and can rotate them. (Parameter Store, part of <img class="aws" src="/notes/aws/systemsmanager.svg" alt="">Systems Manager, is a cheaper option for plain config.)
+- <img class="aws" src="/notes/aws/cognito.svg" alt="">**Cognito** handles sign-up and login for your app's own users.
+
+## Running it
+
+- <img class="aws" src="/notes/aws/cloudwatch.svg" alt="">**CloudWatch** collects metrics, logs and alarms ("page me if 5xx errors pass 1% for five minutes"). <img class="aws" src="/notes/aws/xray.svg" alt="">**X-Ray** traces a request across services.
+- <img class="aws" src="/notes/aws/cloudtrail.svg" alt="">**CloudTrail** records every API call made in the account: who deleted that bucket, and when.
+- <img class="aws" src="/notes/aws/cloudformation.svg" alt="">**CloudFormation** describes infrastructure as code (YAML or JSON templates). <img class="aws" src="/notes/aws/cdk.svg" alt="">**CDK** lets you write the same thing in TypeScript or Python, which compiles down to CloudFormation. Many teams use **Terraform** instead, which works across clouds. Either way, avoid building production by clicking in the console, since nobody can review it or rebuild it.
+
+## AI and ML
+
+- <img class="aws" src="/notes/aws/bedrock.svg" alt="">**Bedrock** is an API for foundation models from several providers (Anthropic, Meta, Amazon and others), plus managed pieces for RAG such as knowledge bases and guardrails. You call a model without running any GPUs.
+- <img class="aws" src="/notes/aws/sagemaker.svg" alt="">**SageMaker** is for training and hosting your own models: notebooks, training jobs, and endpoints that serve them.
+
+## Where the bill comes from
+
+Surprises usually come from the same few places:
+
+- **Data transfer out.** Data coming into AWS is free; data going out to the internet, and between AZs or regions, is charged per GB.
+- **NAT gateways.** Private subnets reach the internet through one, which charges per hour *and* per GB processed. Heavy traffic to S3 through a NAT is a classic waste: a **VPC endpoint** sends it directly.
+- **Things left running.** An idle EC2 instance, an unattached EBS volume or a forgotten test database bills around the clock. Set a **budget alarm** on day one.
+- **Steady load on on-demand pricing.** **Savings Plans** and reserved instances give large discounts for committing to a year or three; **spot instances** are much cheaper still, but AWS can take them back with two minutes' notice, so they suit batch jobs that can be interrupted.
+
+## The short version
+
+Most backends on AWS are: Route 53 and CloudFront in front, an ALB, containers on ECS Fargate (or Lambda for event-driven pieces), RDS Postgres plus ElastiCache, S3 for files, SQS between services, all inside a VPC across two AZs, with IAM roles granting least privilege and CloudWatch watching it. Learn those well and the rest of the catalogue is variations on them.

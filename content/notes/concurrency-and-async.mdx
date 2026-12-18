@@ -1,0 +1,105 @@
+---
+id: OS-02
+title: "Concurrency, parallelism and async"
+date: "2026.12"
+sections: ["Operating systems & concurrency", "Programming languages & runtimes"]
+order: 2
+tags: [concurrency, async, threads]
+excerpt: "Three words that get used interchangeably and mean different things: what each one is, when it helps, and how threads, event loops and goroutines differ."
+---
+
+These three words get used as if they meant the same thing. They don't:
+
+- **Concurrency** is about *structure*: a program is dealing with several tasks whose lifetimes overlap. It doesn't say they run at the same instant. One cook making three dishes, switching between them, is concurrent.
+- **Parallelism** is about *execution*: several things are literally running at the same moment, on different CPU cores. Three cooks each making one dish is parallel.
+- **Async** (asynchronous programming) is one *way* to get concurrency: instead of a task sitting blocked while it waits for the network or the disk, it steps aside and lets something else run, then picks up where it left off when the result arrives. It usually runs on a single thread.
+
+So async is a kind of concurrency, and concurrency may or may not be parallel. Rob Pike's version: concurrency is *dealing with* lots of things at once; parallelism is *doing* lots of things at once.
+
+## Waiting versus working
+
+Which one you need depends on what your tasks spend their time doing.
+
+- **I/O-bound** work spends most of its time waiting: for a database query, an HTTP call, a file read. The CPU is idle during the wait. Most web backends are like this.
+- **CPU-bound** work spends its time computing: resizing images, parsing a huge file, training a model. The CPU is busy the whole time.
+
+Concurrency helps I/O-bound work: while one task waits, another can use the CPU. It does nothing for CPU-bound work on one core, because there's no idle time to fill. Only parallelism, more cores working at once, speeds that up.
+
+![Three tasks, A, B and C, each doing a short burst of CPU work, waiting for I/O, then another burst. Run one after another, they take 15 time units, mostly spent waiting. Run concurrently on one core, each task's CPU work fills the gaps while the others wait, and all three finish in 7 units. Run in parallel on three cores, each has its own core and all finish in 5 units.](/notes/concurrency-timelines.svg)
+
+## Processes and threads
+
+The operating system gives you two building blocks.
+
+A **process** is a running program with its own private memory. Two processes can't see each other's variables; they talk through pipes, sockets or files. Separate memory makes them safe from each other, but starting one is slow and passing data between them means copying it.
+
+A **thread** is a line of execution inside a process. Threads in the same process **share memory**, so they can pass data around for free. The OS **scheduler** decides which thread runs on which core, and it's **preemptive**: it can pause a thread at any instruction, every few milliseconds, to let another run. With several cores, threads run in parallel.
+
+The classic server model is **a thread per request**: each connection gets a thread, and code is written in the plain blocking style (`data = db.query(...)` just waits). It's easy to read. The trouble is scale. Each thread reserves its own stack (several MB of address space by default on Linux), and switching between threads costs a few microseconds in the kernel. At ten thousand mostly-idle connections, you have ten thousand threads mostly doing nothing, and that was the "C10k problem" that pushed servers towards async.
+
+## The problem with sharing memory
+
+Because the scheduler can pause a thread anywhere, two threads touching the same data can interleave in ways you didn't intend. Take `count += 1`. It looks like one step but is three: read `count`, add one, write it back. Two threads can both read 41, both add one, and both write 42. One increment is lost. That's a **race condition**, and it's the kind of bug that appears once a week in production and never on your laptop.
+
+The tools for this:
+
+- **Locks** (mutexes). Only the thread holding the lock may enter a critical section; others wait. Correct, but take too many locks in different orders and threads can end up waiting on each other forever, a **deadlock** (see [dining philosophers](/notes/dining-philosophers)). Hold them too long and threads queue up, losing the benefit of having many.
+- **Atomic operations**. The CPU can do some updates, such as increment or compare-and-swap, as one indivisible step. Fast, but only for simple values.
+- **Message passing**. Don't share the data at all: send it from one task to another through a queue or **channel**, so only one owner touches it at a time. Go's motto is "don't communicate by sharing memory; share memory by communicating".
+- **Immutability**. Data that never changes can be read by any number of threads safely.
+
+## How async works
+
+Async avoids the thread-per-task cost by running many tasks on **one thread**, with an **event loop** in charge.
+
+The trick is **non-blocking I/O**. Instead of "read from this socket and wait", the program says "start reading, and tell me when it's done". The OS provides a way to watch thousands of sockets at once and report which ones are ready (`epoll` on Linux, `kqueue` on macOS, and the newer `io_uring`).
+
+The event loop then repeats one cycle:
+
+1. Take a task from the **ready queue** and run it.
+2. The task runs until it hits an `await`, the point where it needs a result that isn't there yet. It starts the I/O, hands control back to the loop, and is parked.
+3. Ask the OS which pending I/O has finished. Move the tasks waiting on it back onto the ready queue.
+4. Go to step 1.
+
+![An event loop. A ready queue holds tasks that can run. The loop takes one and runs it until it reaches an await. The task starts its I/O, which is registered with the operating system, and the task is parked as waiting. When the OS reports the I/O is done (via epoll or kqueue), the waiting task goes back on the ready queue. Everything runs on a single thread.](/notes/event-loop.svg)
+
+`async` and `await` are syntax that makes this look like ordinary code. An `async` function can pause in the middle and be resumed later (a **coroutine**). `await` marks the exact places where it might pause:
+
+```python
+async def handle(request):
+    user = await db.get_user(request.user_id)   # pauses here; others run
+    orders = await db.get_orders(user.id)       # and here
+    return render(user, orders)                 # runs without pausing
+```
+
+A task waiting on I/O costs a small object in memory instead of a whole thread, so one process can hold hundreds of thousands of open connections.
+
+### Cooperative, not preemptive
+
+The big difference from threads: in async code, a task only gives up control at an `await`. Nothing can interrupt it in between. This cuts both ways.
+
+- **Fewer races.** Between two `await`s, your code runs alone, so `count += 1` with no `await` inside is safe on a single-threaded loop. (Races are still possible *across* an `await`: read a value, await something, then write based on the stale value.)
+- **One slow task freezes everything.** If a task does heavy computation, or calls a *blocking* function such as `time.sleep` or a non-async database driver, it never reaches an `await`, and every other task on the loop is stuck behind it. CPU-heavy work has to be pushed off to a thread pool or another process.
+
+It also spreads. An `async` function can only be awaited from another `async` function, so once a low-level call becomes async, everything that calls it tends to become async too. This is known as the **function colouring** problem.
+
+## How different languages do it
+
+- **JavaScript (Node.js and browsers)** is async to the core: one thread, one event loop, and almost every I/O API is non-blocking. Promises and `async`/`await` on top. For CPU-heavy work there are worker threads.
+- **Python** has threads, but the **GIL** (global interpreter lock) lets only one thread run Python code at a time, so threads help with I/O but not with CPU work. `asyncio` gives an event loop for I/O-heavy servers, and `multiprocessing` gives real parallelism with separate processes. A free-threaded build without the GIL exists since 3.13, but isn't the default yet.
+- **Go** hides the choice. You write plain blocking code in **goroutines**, which are very cheap (they start with a stack of a few KB), and the Go runtime schedules them across a small pool of OS threads, parking a goroutine and running another whenever one waits on I/O. You get async efficiency without `async` syntax, plus parallelism across cores. Goroutines talk over channels.
+- **Java** traditionally used thread pools. Since Java 21, **virtual threads** work like goroutines: blocking-style code, very cheap threads, scheduled by the JVM.
+- **Rust** offers both OS threads and `async` (usually with the Tokio runtime). Its type system refuses to compile code where two threads could modify the same data without a lock, which rules out data races entirely.
+
+## Which to use
+
+- **Lots of waiting on the network** (web servers, API gateways, scrapers, chat): async, or goroutines or virtual threads, which get you the same thing with simpler code.
+- **Heavy computation**: parallelism. Multiple processes, or threads in a language without a GIL, or a library that does the work in native code (NumPy, PyTorch).
+- **A few background jobs** next to the main work: a thread pool is simplest.
+- **Work that can wait or be retried**: often better moved out of the process altogether, onto a queue with separate workers (see [event-driven architecture](/notes/event-driven)).
+
+Whatever the model, share as little mutable state as possible. Most concurrency bugs are two tasks touching the same thing.
+
+## The short version
+
+Concurrency means tasks overlap in time; parallelism means they run at the same instant on different cores; async is a single-threaded way to get concurrency by never sitting idle during I/O. Concurrency helps when tasks wait, parallelism helps when they compute. Threads are preemptive and share memory, so they need locks; async tasks switch only at `await`, so they need you never to block the loop.

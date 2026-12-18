@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 308" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="308" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+<rect x="16" y="16" width="408" height="250" rx="8" fill="none" stroke="#9a6700" stroke-dasharray="5 4"/><text x="28" y="34" font-weight="600" fill="#9a6700">One thread</text>
+<rect x="36" y="60" width="150" height="70" rx="5" fill="#dafbe1" stroke="#1a7f37"/><text x="111.0" y="84" text-anchor="middle" font-weight="600">Ready queue</text>
+<rect x="48" y="96" width="38" height="22" rx="3" fill="#fff" stroke="#1a7f37"/><text x="67" y="111" text-anchor="middle" font-size="10">task 4</text>
+<rect x="92" y="96" width="38" height="22" rx="3" fill="#fff" stroke="#1a7f37"/><text x="111" y="111" text-anchor="middle" font-size="10">task 7</text>
+<rect x="136" y="96" width="38" height="22" rx="3" fill="#fff" stroke="#1a7f37"/><text x="155" y="111" text-anchor="middle" font-size="10">task 2</text>
+<rect x="266" y="60" width="150" height="70" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="341.0" y="92.0" text-anchor="middle" font-weight="600">Run one task</text><text x="341.0" y="107.0" text-anchor="middle" font-size="10.5" fill="#555">until it hits await</text>
+<line x1="186" y1="95" x2="264" y2="95" stroke="#1f1f1f" marker-end="url(#k)"/><text x="225" y="87" text-anchor="middle" font-size="10.5" fill="#555">take next</text>
+<rect x="266" y="180" width="150" height="64" rx="5" fill="#fff3c4" stroke="#9a6700"/><text x="341.0" y="209.0" text-anchor="middle" font-weight="600">Waiting tasks</text><text x="341.0" y="224.0" text-anchor="middle" font-size="10.5" fill="#555">parked on I/O</text>
+<line x1="341" y1="130" x2="341" y2="178" stroke="#1f1f1f" marker-end="url(#k)"/><text x="334" y="158" font-size="10.5" fill="#555" text-anchor="end">await db.query()</text>
+<path d="M266 212 H111 V132" fill="none" stroke="#1f1f1f" marker-end="url(#k)"/><text x="188" y="205" text-anchor="middle" font-size="10.5" fill="#555">I/O done: ready again</text>
+<text x="300" y="156" font-size="10.5" fill="#555" text-anchor="end"></text>
+<rect x="484" y="150" width="140" height="90" rx="5" fill="#f4f4f4" stroke="#1f1f1f"/><text x="554.0" y="192.0" text-anchor="middle" font-weight="600">Operating system</text><text x="554.0" y="207.0" text-anchor="middle" font-size="10.5" fill="#555">epoll / kqueue</text>
+<text x="554" y="226" text-anchor="middle" font-size="10.5" fill="#555">watches many sockets</text>
+<path d="M416 196 H482" fill="none" stroke="#1f1f1f" marker-end="url(#k)"/><text x="454" y="190" text-anchor="middle" font-size="10" fill="#555">start I/O</text>
+<path d="M482 228 H418" fill="none" stroke="#1f1f1f" marker-end="url(#k)"/><text x="454" y="244" text-anchor="middle" font-size="10" fill="#555">ready</text>
+<rect x="484" y="60" width="140" height="70" rx="5" fill="#fff" stroke="#bbb"/><text x="554.0" y="92.0" text-anchor="middle" font-weight="600">Network, disk</text><text x="554.0" y="107.0" text-anchor="middle" font-size="10.5" fill="#555">DB, HTTP APIs, files</text>
+<line x1="554" y1="130" x2="554" y2="148" stroke="#bbb"/>
+<text x="16" y="292" font-size="11.5" fill="#555">A waiting task costs a small object, not a thread. A task that never awaits blocks every other task.</text>
+</svg>
