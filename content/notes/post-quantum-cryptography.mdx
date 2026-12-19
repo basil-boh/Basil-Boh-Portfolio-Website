@@ -1,0 +1,155 @@
+---
+id: SEC-01
+title: "Post-quantum cryptography"
+date: "2026.12"
+sections: ["Security & cryptography"]
+order: 1
+tags: [cryptography, security, quantum]
+excerpt: "Most of the encryption on the internet rests on two maths problems a large quantum computer could solve. What breaks, why it matters before such a computer exists, and what replaces it."
+---
+
+Nearly every secure connection you make, to your bank, to an API, over SSH, depends on **public-key cryptography**: RSA, Diffie–Hellman and elliptic curves. All of them rest on maths problems that are easy to set up and practically impossible to reverse on any computer we have. A large enough **quantum computer** could reverse them.
+
+**Post-quantum cryptography** (PQC) is the replacement: new public-key algorithms built on problems that neither normal nor quantum computers are known to solve efficiently. It runs on today's ordinary hardware, as normal software. It is not the same as **quantum cryptography** (quantum key distribution), which needs special fibre or satellite links and is a different thing altogether.
+
+## How today's encryption fits together
+
+A secure connection, such as HTTPS over TLS, uses two kinds of cryptography together:
+
+- **Symmetric** encryption, such as **AES** or ChaCha20, encrypts the actual data. Both sides use the same secret key. It's fast, but it needs both sides to already share that key.
+- **Public-key** (asymmetric) cryptography solves the sharing problem. Each side has a **public key** anyone can see and a **private key** it keeps. It's used for two jobs:
+  - **Key exchange**: two strangers agree on a shared secret over an open network that anyone can listen to (Diffie–Hellman, ECDH). That secret becomes the AES key.
+  - **Signatures**: proving who you are, and that a message wasn't changed. A server's TLS certificate, a software update, a git commit (RSA, ECDSA, Ed25519).
+- **Hash functions**, such as **SHA-256**, turn data into a short fingerprint. Used inside signatures, passwords and almost everything else.
+
+The security of the public-key part rests on two problems:
+
+- **Factoring** ([RSA](/notes/rsa)): multiplying two large primes is instant; given only the product, a number over 600 digits long, finding the primes would take classical computers longer than the age of the universe.
+- **Discrete logarithms** (Diffie–Hellman, and the elliptic-curve versions ECDH, ECDSA, Ed25519): computing `g^x` is easy; getting `x` back from the result is not.
+
+## What a quantum computer breaks
+
+A quantum computer isn't just a faster computer. For most tasks it's no better. But for a few problems with the right mathematical structure, it's dramatically better.
+
+**Shor's algorithm** (1994) is the one that matters. It solves both factoring and discrete logarithms in polynomial time, by turning them into the problem of finding the period of a repeating function, which quantum computers do very well. On a large, error-corrected quantum computer, RSA-2048 would fall in hours or days instead of billions of years. Bigger keys don't save you: Shor's cost grows slowly with key size, so doubling the key only makes the attack a few times harder. **Every widely deployed public-key algorithm is broken.**
+
+**Grover's algorithm** is the other one. It speeds up brute-force search, but only quadratically: searching `2^128` keys takes about `2^64` quantum steps. In theory that halves a symmetric key's strength, so AES-128 would offer about 64 bits of security. In practice Grover's steps must run one after another and don't split well across machines, so the real threat is much smaller. The fix is easy anyway: use **AES-256**, which leaves 128 bits even against Grover. Hashes like SHA-256 and SHA-384 are similarly fine.
+
+![What a large quantum computer does to today's cryptography. RSA, Diffie–Hellman, ECDH, ECDSA and Ed25519 are broken by Shor's algorithm, which makes the underlying problem easy, and bigger keys don't help; they need replacing with ML-KEM for key exchange and ML-DSA or SLH-DSA for signatures. AES-128 is weakened by Grover's algorithm to about 64-bit strength, fixed by using AES-256. AES-256, SHA-256 and SHA-384 stay safe.](/notes/pqc-impact.svg)
+
+So the problem is specifically **public-key** cryptography. Symmetric encryption and hashing survive with bigger parameters.
+
+## Why it matters before the computer exists
+
+No quantum computer today can break real keys. Current machines have from around a hundred to a few thousand **physical qubits**, and they're noisy: errors creep in after a short time. Breaking RSA-2048 needs **logical qubits**, each made from many physical ones through error correction. The best published estimate (Gidney, 2025) is under a million noisy physical qubits running for under a week, down from 20 million in his 2019 estimate. Estimates keep dropping as the algorithms improve, while the hardware keeps getting better. Nobody knows when the lines meet, but serious estimates are mostly in the 2030s.
+
+Three reasons that's still urgent:
+
+**Harvest now, decrypt later.** Anyone who can record encrypted traffic today (an intelligence agency tapping a cable, say) can store it and decrypt it once a quantum computer exists. Data that still needs to be secret in fifteen years, such as medical records, state secrets, trade secrets, or anyone's private messages, is *already* exposed if it travels under RSA or ECDH key exchange. The attack on that data has already started; only the decryption step is waiting.
+
+**Migration is slow.** Replacing cryptography means changing protocols, libraries, hardware security modules, smart cards, and every device that talks to them. The move from SHA-1 to SHA-2 took well over a decade. Cars, satellites, medical devices and industrial controllers stay in service for 15 to 30 years, and many can't be updated.
+
+**Mosca's inequality** puts this together. If `x` is how long your data must stay secret, `y` is how long it takes you to migrate, and `z` is how long until a quantum computer can break your keys, you have a problem whenever `x + y > z`. With `x` = 10 years and `y` = 5, you're already late if a quantum computer arrives before about 2041.
+
+![Harvest now, decrypt later. Data sent today under RSA or elliptic-curve key exchange is recorded by an attacker and stored. Years later, when a large quantum computer exists, the attacker recovers the key exchange and decrypts the stored data. Mosca's rule: if the time data must stay secret (x) plus the time to migrate (y) is greater than the time until a quantum computer arrives (z), that data is already at risk.](/notes/pqc-harvest.svg)
+
+Signatures are less urgent in one way: a forged signature only matters once someone can forge it, so past signatures aren't retroactively broken. But the things that check signatures, such as root certificates, firmware boot keys and update systems in long-lived devices, are exactly the hardest to change later, so they need to be ready before then.
+
+## AI is speeding up the attackers
+
+Quantum computers are the long-term threat to cryptography. AI is the one already here, and it's growing fast.
+
+In November 2025, Anthropic reported what it called the first AI-orchestrated cyber espionage campaign: a group it assessed as Chinese state-sponsored used Claude Code to attack about 30 organisations (tech companies, banks, chemical manufacturers and government agencies), with the AI doing 80 to 90% of the work and humans stepping in only at a few decision points. A handful of the intrusions succeeded.
+
+![Anthropic's report, November 2025: "Disrupting the first reported AI-orchestrated cyber espionage campaign".](/notes/ai-attacks-anthropic.jpg)
+
+*Source: [Anthropic](https://www.anthropic.com/news/disrupting-AI-espionage), 13 November 2025.*
+
+A week earlier, Google's Threat Intelligence Group reported that attackers had moved from using AI to write phishing emails faster to deploying **AI-enabled malware in active operations**: programs that call a language model while they run, to generate new commands or rewrite their own code to avoid detection. One, PROMPTSTEAL, was used by the Russian group APT28 against Ukraine.
+
+![Google Threat Intelligence Group, November 2025: "GTIG AI Threat Tracker: Advances in Threat Actor Usage of AI Tools". The executive summary says adversaries are now deploying novel AI-enabled malware in active operations, a new operational phase of AI abuse.](/notes/ai-attacks-google.jpg)
+
+*Source: [Google Cloud, Threat Intelligence blog](https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools), 6 November 2025.*
+
+Threat intelligence firms tracking this through 2026 describe the same trend. Recorded Future's analysis of over a hundred AI-enabled incidents found that AI mostly makes familiar attacks cheaper and more convincing rather than inventing new ones, and expects autonomous, AI-run campaigns to become more common.
+
+![Recorded Future, 2026: "AI Is Both Target and Tool for Threat Actors".](/notes/ai-attacks-recordedfuture.jpg)
+
+*Source: [Recorded Future](https://www.recordedfuture.com/research/ai-cyber-threat-trends-2026), 2026.*
+
+What this means for cryptography:
+
+- **AI doesn't break the maths.** There's no sign that AI can factor large numbers or solve lattice problems. RSA's problem is quantum computers; ML-KEM's security doesn't change because of AI.
+- **It attacks everything around the maths.** Real systems are rarely broken through the algorithm. They're broken through a bug in the implementation, a leaked private key, a misconfigured server, an old library nobody patched, or a person tricked into handing over access. AI makes finding and exploiting all of those faster and cheaper, and puts it within reach of far more attackers.
+- **It makes the weak points below easier to find.** An unknown inventory of RSA keys and hard-coded old algorithms is exactly the kind of thing automated scanning turns up.
+- **More capable attackers means more harvesting.** Recording encrypted traffic to decrypt later was once mainly something intelligence agencies did. The cheaper intrusion gets, the more groups can get into the networks where that traffic flows.
+- **It works for defenders too.** The same tools can scan codebases for every use of RSA and ECC, review cryptographic code, and speed up exactly the kind of large, tedious migration that post-quantum cryptography needs.
+
+The short version: AI won't break your encryption, but it will find the weakest place where your encryption is used. That makes a clean, well-understood, up-to-date cryptographic setup more important, not less.
+
+## The weak points of today's methods
+
+Beyond the quantum problem itself, the way current cryptography is deployed makes the migration harder:
+
+- **Everything uses the same two problems.** Almost every public-key system in use rests on factoring or discrete logs, and one algorithm breaks both. There's no diversity to fall back on.
+- **Forward secrecy doesn't help.** Modern TLS uses fresh ephemeral keys for every session, so stealing a server's long-term key later doesn't unlock old traffic. That protects against a stolen key, but not against an attacker who can solve the key exchange itself, which is exactly what Shor's algorithm does for each recorded session.
+- **Algorithms are hard-coded.** Protocols, file formats and hardware often bake in one algorithm and one key size: fixed-size fields, chips that only do RSA, certificates that say "ECDSA" with no alternative. **Crypto agility**, being able to swap algorithms without redesigning the system, was mostly an afterthought.
+- **Nobody knows where all their cryptography is.** Large organisations often can't list every place they use RSA or ECC: in libraries, in third-party products, in old internal services. You can't replace what you haven't found, so the first migration step is usually an inventory.
+- **Small keys made people careless about size.** An X25519 public key is 32 bytes and an Ed25519 signature 64. Protocols were tuned for that, so the much larger post-quantum keys run into packet sizes, buffer limits and middleboxes that assumed things would stay small.
+
+## The replacements
+
+The US standards body NIST ran an open, worldwide competition from 2016, with cryptographers attacking each other's submissions for years. The first three standards were published in August 2024:
+
+- **ML-KEM** (FIPS 203, formerly called Kyber) for key exchange. It's a **KEM** (key encapsulation mechanism): one side uses the other's public key to wrap up a fresh random secret that only the private-key holder can unwrap. This is the one that defends against harvest now, decrypt later.
+- **ML-DSA** (FIPS 204, formerly Dilithium) for signatures. The general-purpose choice.
+- **SLH-DSA** (FIPS 205, formerly SPHINCS+) for signatures, built only on hash functions. Slower and with much larger signatures, but its security rests on nothing more than hashes being secure, which makes it a conservative backup.
+
+**FN-DSA** (Falcon), with smaller signatures but harder to implement safely, is being standardised next, and **HQC** was picked in 2025 as a backup KEM based on a different kind of maths, in case lattices turn out to be weaker than believed.
+
+### Lattices, briefly
+
+ML-KEM and ML-DSA are **lattice-based**. The core problem is **learning with errors** (LWE). Solving a system of linear equations is easy for a computer, with Gaussian elimination. But add a small random error to each equation, so each one is only *approximately* true, and finding the solution becomes extremely hard, for classical and (as far as anyone knows) quantum computers alike. The errors pile up and hide the answer. The private key is the solution; the public key is the noisy equations. Lattice schemes are fast, often faster than RSA, and the problem has no periodic structure for Shor's algorithm to latch onto.
+
+### The cost is size
+
+| | Public key | Ciphertext or signature |
+|---|---|---|
+| X25519 (key exchange) | 32 bytes | 32 bytes |
+| ML-KEM-768 | 1,184 bytes | 1,088 bytes |
+| Ed25519 (signature) | 32 bytes | 64 bytes |
+| ML-DSA-65 | 1,952 bytes | 3,309 bytes |
+| SLH-DSA-128s | 32 bytes | 7,856 bytes |
+
+Speed is fine. Size is the cost. A TLS handshake carries a certificate chain with several signatures and public keys, so swapping all of them for ML-DSA adds well over ten kilobytes to every new connection. That's why key exchange has moved much faster than certificates.
+
+### Why new isn't automatically safe
+
+The competition showed how risky new cryptography can be. **SIKE**, a finalist candidate, was broken in 2022 with a classical attack that took about an hour on a single laptop core. **Rainbow**, a signature finalist, was broken the same year in a weekend on a laptop. Both had been studied for years. Lattice problems have been studied for decades and look solid, but the lesson is humility.
+
+## Hybrid: belt and braces
+
+Because the new algorithms are young, the standard way to deploy them today is **hybrid**: run a classical key exchange *and* a post-quantum one in the same handshake, and derive the session key from both secrets together. An attacker must break both. If ML-KEM turns out to have a flaw, X25519 still protects you against today's attackers; if a quantum computer arrives, ML-KEM still protects you.
+
+![A hybrid key exchange in TLS 1.3. The client sends an X25519 public key and an ML-KEM public key in one message. The server replies with its X25519 public key and an ML-KEM ciphertext wrapping a fresh secret. Both sides compute a classical shared secret from X25519 and a post-quantum one from ML-KEM, then feed both into a key derivation function to get the session key. Breaking it requires breaking both.](/notes/pqc-hybrid.svg)
+
+This is already the default in much of the internet:
+
+- **Browsers and CDNs**: Chrome, Firefox and Safari negotiate the hybrid `X25519MLKEM768` in TLS 1.3, and Cloudflare reports a large and growing share of its traffic, around half, now uses it.
+- **SSH**: OpenSSH made a hybrid post-quantum key exchange the default in 2022, and switched to an ML-KEM hybrid as the default in 2025.
+- **Messaging**: Signal added post-quantum key agreement (PQXDH) in 2023, and Apple's iMessage moved to its PQ3 protocol in 2024.
+
+Governments have set deadlines too. NIST plans to deprecate RSA and elliptic-curve cryptography at today's common strengths by 2030 and disallow them by 2035, and the NSA requires post-quantum algorithms in US national security systems on a similar timeline.
+
+## What to actually do
+
+- **Use AES-256 and SHA-256 or stronger** for symmetric encryption and hashing. That part is done.
+- **Turn on hybrid key exchange** wherever your TLS library, load balancer or CDN supports it. This is the step that stops harvest now, decrypt later, and it's often a config flag. Recent OpenSSL, BoringSSL, Go and rustls all support ML-KEM.
+- **Inventory your cryptography**: where you use RSA and ECC, for what, and with what key lifetimes. Data with long secrecy needs goes first.
+- **Build in crypto agility**: algorithm identifiers, variable-length fields, and no assumption that keys are small.
+- **Plan signature migration** for anything long-lived, such as firmware signing keys, root certificates and code signing, even though certificates on the web will take longer.
+- **Don't write your own.** Use well-reviewed libraries. Post-quantum implementations have their own subtle side-channel pitfalls.
+
+## The short version
+
+Public-key cryptography (RSA, Diffie–Hellman, elliptic curves) rests on problems that Shor's algorithm solves on a large quantum computer; symmetric encryption and hashes only need bigger keys. The danger is already here for secrets with a long life, because traffic can be recorded now and decrypted later. The replacements, ML-KEM for key exchange and ML-DSA or SLH-DSA for signatures, are standardised, fast and much larger. Deploy them as hybrids alongside the classical algorithms, key exchange first.

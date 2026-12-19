@@ -597,3 +597,21 @@ a.title:hover {
   border-radius: 3px;
   vertical-align: -3px;
 }
+
+.prose table {
+  width: 100%;
+  margin: 20px 0;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.prose th,
+.prose td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #ececec;
+  text-align: left;
+}
+
+.prose th {
+  border-bottom-color: #ccc;
+}

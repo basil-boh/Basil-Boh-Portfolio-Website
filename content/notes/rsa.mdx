@@ -1,0 +1,119 @@
+---
+id: SEC-02
+title: "RSA"
+date: "2026.12"
+sections: ["Security & cryptography"]
+order: 2
+tags: [cryptography, security, maths]
+excerpt: "The first practical public-key system: how the keys are made, why encrypting and decrypting undo each other, a worked example with small numbers, and where real deployments go wrong."
+---
+
+**RSA** is a **public-key** cryptosystem: everyone can know your public key and use it to encrypt messages to you or check your signatures, but only you, holding the private key, can decrypt those messages or make those signatures. Published in 1977 by Ron Rivest, Adi Shamir and Leonard Adleman (whose initials name it), it was the first practical scheme of its kind. A British GCHQ mathematician, Clifford Cocks, had found the same idea in 1973, but it stayed classified until 1997.
+
+Before public-key cryptography, two people who wanted to talk securely first had to share a secret key in person or by courier. RSA removed that step, and it's part of why you can open a secure connection to a website you've never visited.
+
+## The one-way trick
+
+RSA rests on a simple asymmetry:
+
+- **Multiplying** two large primes is fast. Two 1,024-bit primes multiply in microseconds.
+- **Factoring** the product back into those primes is, as far as anyone knows, practically impossible for normal computers once the product is large enough. The record is an 829-bit number (RSA-250), factored in 2020 using about 2,700 CPU-core-years. Typical keys today are 2,048 bits, and every extra bit makes it harder.
+
+The public key contains the product. The private key is built from the primes. Knowing the primes makes decryption easy; without them, you'd have to factor.
+
+## How the keys are made
+
+1. Pick two large random primes, `p` and `q`. They must be secret, random, and different.
+2. Compute `n = p × q`. This is the **modulus**, and its length is the "key size": 2,048 bits means `n` is about 617 digits long.
+3. Compute `φ(n) = (p − 1)(q − 1)`. (This is Euler's totient: how many numbers below `n` share no factor with it. Computing it needs `p` and `q`, which is the whole point.)
+4. Pick a **public exponent** `e` that shares no factor with `φ(n)`. Almost everyone uses `e = 65537`, which keeps encryption fast.
+5. Compute the **private exponent** `d`, the number for which `e × d` leaves remainder 1 when divided by `φ(n)`. That's written `d = e⁻¹ mod φ(n)`, and the extended Euclidean algorithm finds it quickly.
+
+The **public key** is `(n, e)`. The **private key** is `d` (plus, in practice, `p` and `q` to speed things up). Then `p`, `q` and `φ(n)` must never leak: anyone with them can compute `d`.
+
+## Encrypting and decrypting
+
+A message is turned into a number `m` smaller than `n`. Then:
+
+- **Encrypt** with the public key: `c = mᵉ mod n`
+- **Decrypt** with the private key: `m = cᵈ mod n`
+
+`mod n` means "the remainder after dividing by `n`", so every result wraps around and stays below `n`. Computing `m` to the power of a 2,048-bit number sounds impossible, but **square-and-multiply** (repeatedly squaring and reducing mod `n`) does it in a few thousand multiplications.
+
+### Why it works
+
+Decrypting computes `(mᵉ)ᵈ = m^(e×d) mod n`. We chose `d` so that `e × d = 1 + k × φ(n)` for some whole number `k`. **Euler's theorem** says that `m^φ(n) mod n = 1` (for `m` sharing no factor with `n`, and it works out for the rest too). So:
+
+`m^(e×d) = m^(1 + k×φ(n)) = m × (m^φ(n))ᵏ = m × 1ᵏ = m   (mod n)`
+
+The two exponents cancel. The public exponent scrambles the number; the private exponent, built using knowledge of the primes, unscrambles it exactly.
+
+## A worked example
+
+Tiny numbers, so you can check each step on a calculator (real keys use primes hundreds of digits long):
+
+- `p = 61`, `q = 53`
+- `n = 61 × 53 = 3233`
+- `φ(n) = 60 × 52 = 3120`
+- `e = 17` (shares no factor with 3120)
+- `d = 2753`, because `17 × 2753 = 46801 = 15 × 3120 + 1`
+
+Public key `(3233, 17)`. Private key `2753`.
+
+To send the message `m = 65`:
+
+- Encrypt: `65¹⁷ mod 3233 = 2790`. Send `2790`.
+- Decrypt: `2790²⁷⁵³ mod 3233 = 65`. The message is back.
+
+An attacker sees `3233`, `17` and `2790`. To find `d` they need `φ(n)`, which needs `p` and `q`, which means factoring 3233. That's trivial here and impossible at 2,048 bits.
+
+![RSA with small numbers. Key generation: choose primes p = 61 and q = 53; n = 3233 and φ(n) = 3120; e = 17 and d = 2753. The public key (n = 3233, e = 17) is shared with everyone; the private key d = 2753 is kept secret. Encryption: the sender raises the message 65 to the power 17 mod 3233 to get the ciphertext 2790. Decryption: the receiver raises 2790 to the power 2753 mod 3233 and gets 65 back. Signing runs the other way: the private key makes the signature 588, and anyone can check it with the public key.](/notes/rsa.svg)
+
+## Signatures
+
+Run the keys the other way round and you get a **digital signature**:
+
+- **Sign** with the private key: `s = mᵈ mod n`
+- **Verify** with the public key: check that `sᵉ mod n = m`
+
+Only the private-key holder could have produced an `s` that turns back into `m` under the public key, and anyone can check it. In the example, signing `65` gives `65²⁷⁵³ mod 3233 = 588`, and `588¹⁷ mod 3233 = 65` confirms it.
+
+In practice you sign a **hash** of the message (say SHA-256), not the message itself, which keeps signatures a fixed size and lets you sign anything.
+
+This is how a website proves it's really the site in the address bar: a certificate authority signs the site's certificate with its RSA (or elliptic-curve) key, and your browser checks that signature against keys it already trusts.
+
+## Textbook RSA is not secure
+
+The formulas above are "textbook RSA", and using them directly is broken in several ways:
+
+- **It's deterministic.** The same message always gives the same ciphertext, so an attacker can guess likely messages ("yes", "no", a small number), encrypt them with the public key, and compare.
+- **Small messages leak.** If `m` is small and `e` is small, `mᵉ` may never wrap around `n`, and a plain cube root recovers the message.
+- **It's malleable.** Multiplying two ciphertexts gives the ciphertext of the two messages multiplied together. An attacker can change a ciphertext in predictable ways without ever decrypting it.
+
+The fix is **padding**: before encrypting, the message is combined with random bytes in a carefully designed structure. **OAEP** is the standard padding for encryption and **PSS** for signatures. The older PKCS#1 v1.5 padding is still around and has caused real attacks. Bleichenbacher showed in 1998 that a server which merely *reveals whether padding was valid* lets an attacker decrypt messages after enough tries, and variants of that attack (ROBOT, in 2017) still worked against major sites almost twenty years later.
+
+## How RSA is used in practice
+
+- **RSA encrypts keys, not data.** It's slow (thousands of times slower than AES) and can only encrypt something shorter than `n`. So systems use **hybrid encryption**: generate a random AES key, encrypt the data with AES, and encrypt only the AES key with RSA.
+- **On the web, mostly for signatures now.** Older TLS used RSA to send the session key directly, but if the server's private key ever leaked, every recorded session could be decrypted. TLS 1.3 dropped that and uses Diffie–Hellman for key exchange, which gives **forward secrecy**. RSA's job in TLS today is signing certificates and handshakes.
+- **SSH keys, code signing, PGP email, smart cards and hardware security modules** all still use it widely.
+
+## Where real deployments go wrong
+
+RSA's maths has held up since 1977. The failures are in how it's used:
+
+- **Bad randomness.** If two keys share one prime, `gcd(n₁, n₂)` reveals it instantly and both keys fall. A 2012 study ("Mining your Ps and Qs") found it could factor the RSA keys of about 0.5% of the TLS servers it scanned this way, mostly embedded devices that generated keys right after boot with almost no randomness.
+- **Flawed key generation.** The 2017 ROCA flaw in an Infineon chip library produced primes with a detectable structure, making keys factorable. It affected hundreds of thousands of devices, including Estonia's national ID cards.
+- **Side channels.** Timing, power draw or even sound during decryption can leak bits of `d`. Implementations use constant-time code and **blinding** (randomising the input before decrypting) to prevent this.
+- **Padding oracles**, as above.
+- **Keys too small.** 512-bit keys can be factored in hours on rented servers, and 1,024-bit is considered breakable by well-funded attackers. Use at least 2,048 bits; 3,072 for anything that must last.
+
+The usual advice: don't implement RSA yourself. Use a well-reviewed library, with OAEP or PSS, and prefer elliptic-curve or post-quantum algorithms for new designs.
+
+## The end of RSA
+
+RSA's security depends entirely on factoring being hard. **Shor's algorithm** factors efficiently on a large quantum computer, and making keys bigger doesn't help much, since the algorithm scales too well. That's why RSA is on a timeline for retirement, with US standards bodies planning to deprecate it by 2030. See [post-quantum cryptography](/notes/post-quantum-cryptography) for what replaces it.
+
+## The short version
+
+Pick two secret primes, publish their product `n` and an exponent `e`, and keep `d`, which can only be computed from the primes. Encrypt with `mᵉ mod n`, decrypt with `cᵈ mod n`; Euler's theorem makes them undo each other. Sign by running it backwards. Always use padding (OAEP, PSS), use it to protect keys rather than bulk data, and know that it won't survive a large quantum computer.

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="300" fill="#fff"/>
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1f1f"/></marker></defs>
+<line x1="40" y1="150" x2="610" y2="150" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="610" y="170" font-size="10.5" fill="#555" text-anchor="end">time</text>
+<line x1="80" y1="144" x2="80" y2="156" stroke="#1f1f1f"/><text x="80" y="172" font-size="10.5" fill="#1f1f1f" text-anchor="middle">today</text>
+<line x1="470" y1="144" x2="470" y2="156" stroke="#1f1f1f"/><text x="470" y="172" font-size="10.5" fill="#1f1f1f" text-anchor="middle">a large quantum computer exists</text>
+<rect x="470" y="40" width="140" height="104" fill="#ffebe9" fill-opacity=".5"/>
+<rect x="28" y="46" width="110" height="48" rx="5" fill="#ddeafe" stroke="#1f6feb"/><text x="83.0" y="59.0" text-anchor="middle" font-weight="600" font-size="12">Alice ⇄ Bank</text><text x="83.0" y="74.0" text-anchor="middle" font-size="10.5" fill="#555">RSA / ECDH</text><text x="83.0" y="89.0" text-anchor="middle" font-size="10.5" fill="#555">key exchange</text>
+<rect x="176" y="46" width="128" height="48" rx="5" fill="#ffebe9" stroke="#cf222e"/><text x="240.0" y="66.5" text-anchor="middle" font-weight="600" font-size="12">Attacker records</text><text x="240.0" y="81.5" text-anchor="middle" font-size="10.5" fill="#555">the encrypted traffic</text>
+<line x1="138" y1="70" x2="174" y2="70" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="330" y="46" width="110" height="48" rx="5" fill="#f4f4f4" stroke="#1f1f1f" stroke-dasharray="4 3"/><text x="385.0" y="66.5" text-anchor="middle" font-weight="600" font-size="12">Stored</text><text x="385.0" y="81.5" text-anchor="middle" font-size="10.5" fill="#555">years of it, cheap</text>
+<line x1="304" y1="70" x2="328" y2="70" stroke="#1f1f1f" marker-end="url(#k)"/>
+<rect x="486" y="46" width="112" height="48" rx="5" fill="#ffebe9" stroke="#cf222e"/><text x="542.0" y="66.5" text-anchor="middle" font-weight="600" font-size="12">Decrypted</text><text x="542.0" y="81.5" text-anchor="middle" font-size="10.5" fill="#555">Shor recovers keys</text>
+<line x1="440" y1="70" x2="484" y2="70" stroke="#1f1f1f" marker-end="url(#k)"/>
+<text x="540" y="118" font-size="10.5" fill="#cf222e" text-anchor="middle">the past is readable</text>
+<text x="16" y="200" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Mosca's rule</text>
+<text x="110" y="200" font-size="11.5" fill="#555" text-anchor="start">you have a problem when x + y > z</text>
+<rect x="80" y="214" width="220" height="22" rx="3" fill="#fff3c4" stroke="#9a6700"/><text x="190.0" y="229" font-size="10.5" fill="#9a6700" text-anchor="middle">y: time to migrate your systems</text>
+<rect x="300" y="214" width="250" height="22" rx="3" fill="#ddeafe" stroke="#1f6feb"/><text x="385" y="229" font-size="10.5" fill="#1f6feb" text-anchor="middle">x: data must stay secret</text>
+<rect x="80" y="244" width="390" height="22" rx="3" fill="#f4f4f4" stroke="#1f1f1f"/><text x="275.0" y="259" font-size="10.5" fill="#1f1f1f" text-anchor="middle">z: time until a quantum computer can break your keys</text>
+<rect x="470" y="214" width="80" height="22" fill="#cf222e" fill-opacity=".22"/>
+<line x1="470" y1="238" x2="470" y2="272" stroke="#cf222e" stroke-dasharray="3 3"/>
+<text x="478" y="286" font-size="10.5" fill="#cf222e" text-anchor="start">x + y past this line = exposed</text>
+</svg>

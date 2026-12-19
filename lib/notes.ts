@@ -12,6 +12,7 @@ export const SECTIONS = [
   "Programming languages & runtimes",
   "AI, ML & LLMs",
   "Operating systems & concurrency",
+  "Security & cryptography",
   "System design",
   "Essays",
 ] as const;
