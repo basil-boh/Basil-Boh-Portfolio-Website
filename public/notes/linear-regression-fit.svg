@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="12">
+<rect width="640" height="350" fill="#fff"/>
+<line x1="70" y1="300.0" x2="470" y2="300.0" stroke="#f0f0f0"/><text x="62" y="304.0" font-size="10.5" fill="#555" text-anchor="end">0</text>
+<line x1="70" y1="262.8571428571429" x2="470" y2="262.8571428571429" stroke="#f0f0f0"/><text x="62" y="266.8571428571429" font-size="10.5" fill="#555" text-anchor="end">1</text>
+<line x1="70" y1="225.71428571428572" x2="470" y2="225.71428571428572" stroke="#f0f0f0"/><text x="62" y="229.71428571428572" font-size="10.5" fill="#555" text-anchor="end">2</text>
+<line x1="70" y1="188.57142857142858" x2="470" y2="188.57142857142858" stroke="#f0f0f0"/><text x="62" y="192.57142857142858" font-size="10.5" fill="#555" text-anchor="end">3</text>
+<line x1="70" y1="151.42857142857144" x2="470" y2="151.42857142857144" stroke="#f0f0f0"/><text x="62" y="155.42857142857144" font-size="10.5" fill="#555" text-anchor="end">4</text>
+<line x1="70" y1="114.28571428571428" x2="470" y2="114.28571428571428" stroke="#f0f0f0"/><text x="62" y="118.28571428571428" font-size="10.5" fill="#555" text-anchor="end">5</text>
+<line x1="70" y1="77.14285714285717" x2="470" y2="77.14285714285717" stroke="#f0f0f0"/><text x="62" y="81.14285714285717" font-size="10.5" fill="#555" text-anchor="end">6</text>
+<line x1="70" y1="40.0" x2="470" y2="40.0" stroke="#f0f0f0"/><text x="62" y="44.0" font-size="10.5" fill="#555" text-anchor="end">7</text>
+<text x="70.0" y="316" font-size="10.5" fill="#555" text-anchor="middle">0</text>
+<text x="136.66666666666666" y="316" font-size="10.5" fill="#555" text-anchor="middle">1</text>
+<text x="203.33333333333331" y="316" font-size="10.5" fill="#555" text-anchor="middle">2</text>
+<text x="270.0" y="316" font-size="10.5" fill="#555" text-anchor="middle">3</text>
+<text x="336.66666666666663" y="316" font-size="10.5" fill="#555" text-anchor="middle">4</text>
+<text x="403.33333333333337" y="316" font-size="10.5" fill="#555" text-anchor="middle">5</text>
+<text x="470.0" y="316" font-size="10.5" fill="#555" text-anchor="middle">6</text>
+<line x1="70" y1="300" x2="470" y2="300" stroke="#1f1f1f"/><line x1="70" y1="300" x2="70" y2="40" stroke="#1f1f1f"/>
+<text x="270.0" y="336" font-size="11" fill="#1f1f1f" text-anchor="middle">hours studied (x)</text>
+<text x="26" y="170.0" font-size="11" fill="#1f1f1f" text-anchor="middle" transform="rotate(-90 26 170.0)">quiz score (y)</text>
+<line x1="90.0" y1="211.6" x2="456.6666666666667" y2="89.02857142857144" stroke="#1f6feb" stroke-width="2"/>
+<text x="96.66666666666667" y="69.7142857142857" font-size="12" fill="#1f6feb" text-anchor="start" font-weight="600">ŷ = 2.2 + 0.6x</text>
+<line x1="136.66666666666666" y1="225.71428571428572" x2="136.66666666666666" y2="196.0" stroke="#cf222e" stroke-dasharray="3 2"/>
+<text x="143.66666666666666" y="214.85714285714286" font-size="10.5" fill="#cf222e" text-anchor="start">−0.8</text>
+<line x1="203.33333333333331" y1="151.42857142857144" x2="203.33333333333331" y2="173.7142857142857" stroke="#cf222e" stroke-dasharray="3 2"/>
+<text x="210.33333333333331" y="166.57142857142856" font-size="10.5" fill="#cf222e" text-anchor="start">+0.6</text>
+<line x1="270.0" y1="114.28571428571428" x2="270.0" y2="151.42857142857144" stroke="#cf222e" stroke-dasharray="3 2"/>
+<text x="277.0" y="136.85714285714286" font-size="10.5" fill="#cf222e" text-anchor="start">+1.0</text>
+<line x1="336.66666666666663" y1="151.42857142857144" x2="336.66666666666663" y2="129.14285714285714" stroke="#cf222e" stroke-dasharray="3 2"/>
+<text x="343.66666666666663" y="144.28571428571428" font-size="10.5" fill="#cf222e" text-anchor="start">−0.6</text>
+<line x1="403.33333333333337" y1="114.28571428571428" x2="403.33333333333337" y2="106.85714285714286" stroke="#cf222e" stroke-dasharray="3 2"/>
+<text x="410.33333333333337" y="114.57142857142857" font-size="10.5" fill="#cf222e" text-anchor="start">−0.2</text>
+<circle cx="136.66666666666666" cy="225.71428571428572" r="5" fill="#1f1f1f"/>
+<circle cx="203.33333333333331" cy="151.42857142857144" r="5" fill="#1f1f1f"/>
+<circle cx="270.0" cy="114.28571428571428" r="5" fill="#1f1f1f"/>
+<circle cx="336.66666666666663" cy="151.42857142857144" r="5" fill="#1f1f1f"/>
+<circle cx="403.33333333333337" cy="114.28571428571428" r="5" fill="#1f1f1f"/>
+<circle cx="270.0" cy="151.42857142857144" r="4" fill="#fff" stroke="#1f6feb" stroke-width="2"/><text x="278.0" y="167.42857142857144" font-size="10" fill="#1f6feb" text-anchor="start">(x̄, ȳ) = (3, 4)</text>
+<text x="490" y="60" font-size="12" fill="#1f1f1f" text-anchor="start" font-weight="600">Residuals</text>
+<text x="490" y="82" font-size="10.5" fill="#555" text-anchor="start">x=1:  2 − 2.8 = −0.8</text>
+<text x="490" y="100" font-size="10.5" fill="#555" text-anchor="start">x=2:  4 − 3.4 = +0.6</text>
+<text x="490" y="118" font-size="10.5" fill="#555" text-anchor="start">x=3:  5 − 4.0 = +1.0</text>
+<text x="490" y="136" font-size="10.5" fill="#555" text-anchor="start">x=4:  4 − 4.6 = −0.6</text>
+<text x="490" y="154" font-size="10.5" fill="#555" text-anchor="start">x=5:  5 − 5.2 = −0.2</text>
+<line x1="490" y1="164" x2="614" y2="164" stroke="#ccc"/>
+<text x="490" y="180" font-size="10.5" fill="#1f1f1f" text-anchor="start">sum = 0</text>
+<text x="490" y="198" font-size="10.5" fill="#1f1f1f" text-anchor="start" font-weight="600">sum of squares = 2.4</text>
+<text x="490" y="224" font-size="10.5" fill="#1f1f1f" text-anchor="start">R² = 1 − 2.4 / 6 = 0.6</text>
+<text x="490" y="252" font-size="10.5" fill="#555" text-anchor="start">No other line has</text>
+<text x="490" y="266" font-size="10.5" fill="#555" text-anchor="start">a smaller sum of squares.</text>
+</svg>

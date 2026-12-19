@@ -1,0 +1,180 @@
+---
+id: AI-02
+title: "Linear regression"
+date: "2026.12"
+sections: ["AI, ML & LLMs"]
+order: 0
+tags: [statistics, machine learning, modelling]
+excerpt: "Fitting a straight line through data: what least squares minimises and why, solving it exactly or with gradient descent, reading the coefficients, and the assumptions that decide whether you can trust it."
+---
+
+**Linear regression** predicts a number from other numbers by fitting a straight line (or, with several inputs, a flat plane) through the data. A flat's price from its floor area. A delivery time from distance. Next month's sales from ad spend.
+
+It's the oldest tool in machine learning (Legendre and Gauss were fitting lines this way around 1805), and still one of the most used. It's fast, it's easy to explain, and its coefficients mean something. It's also the starting point for nearly everything else: logistic regression, generalised linear models and neural networks all build on the same idea.
+
+## The model
+
+With one input `x`, the model is a line:
+
+`ŷ = β₀ + β₁x`
+
+- `ŷ` ("y-hat") is the prediction.
+- `β₀` is the **intercept**: the prediction when `x` is 0.
+- `β₁` is the **slope**: how much the prediction changes when `x` goes up by one.
+
+With several inputs, each gets its own coefficient:
+
+`ŷ = β₀ + β₁x₁ + β₂x₂ + … + βₚxₚ`
+
+For a flat, `x₁` might be floor area, `x₂` the storey and `x₃` the years left on the lease. Written with matrices, stacking every row of data into `X` (with a column of 1s for the intercept), all the predictions at once are just `ŷ = Xβ`.
+
+Real data never sits exactly on a line, so the full model includes an error term: `y = β₀ + β₁x + ε`. The `ε` is everything the inputs don't explain: measurement noise, missing factors, plain randomness. The job is to find the `β`s that make the line fit as well as possible.
+
+## Least squares
+
+For each data point, the **residual** is the gap between what actually happened and what the line predicted: `eᵢ = yᵢ − ŷᵢ`. A good line has small residuals.
+
+**Ordinary least squares** (OLS) picks the line that minimises the **sum of squared residuals**:
+
+`SSE = Σ (yᵢ − ŷᵢ)²`
+
+Why square them, rather than just adding up the gaps?
+
+- Positive and negative gaps would cancel out. Squaring makes every miss count.
+- Big misses count much more than small ones. A miss of 4 costs 16; two misses of 2 cost 8 together.
+- The result is a smooth bowl-shaped function of the `β`s with a single lowest point, so there's always one best answer, and calculus finds it exactly.
+- If the errors are normally distributed, least squares gives the most likely line (the maximum likelihood estimate). It's not an arbitrary choice.
+
+The catch is the second point: a single far-off outlier pulls the line hard towards itself, because its squared error is huge. Minimising absolute errors instead (**least absolute deviations**) is more robust, but has no neat formula.
+
+## Solving it
+
+### One input: two formulas
+
+For a single `x`, setting the derivatives to zero gives:
+
+`β₁ = Σ (xᵢ − x̄)(yᵢ − ȳ) / Σ (xᵢ − x̄)²`
+
+`β₀ = ȳ − β₁x̄`
+
+where `x̄` and `ȳ` are the averages. The slope is how much `x` and `y` move together (their covariance) divided by how much `x` moves on its own (its variance). The intercept then makes sure the line passes through the point of averages, `(x̄, ȳ)`.
+
+### A worked example
+
+Five students, hours studied (`x`) against quiz score out of 10 (`y`). Made-up numbers so the arithmetic stays simple:
+
+| Hours `x` | Score `y` | `x − x̄` | `y − ȳ` | product | `(x − x̄)²` |
+|---|---|---|---|---|---|
+| 1 | 2 | −2 | −2 | 4 | 4 |
+| 2 | 4 | −1 | 0 | 0 | 1 |
+| 3 | 5 | 0 | 1 | 0 | 0 |
+| 4 | 4 | 1 | 0 | 0 | 1 |
+| 5 | 5 | 2 | 1 | 2 | 4 |
+| | | | | **6** | **10** |
+
+`x̄ = 3`, `ȳ = 4`, so `β₁ = 6 / 10 = 0.6` and `β₀ = 4 − 0.6 × 3 = 2.2`.
+
+The fitted line is `ŷ = 2.2 + 0.6x`: each extra hour of study goes with 0.6 more points, and a student who studies zero hours is predicted to score 2.2. The predictions are 2.8, 3.4, 4.0, 4.6 and 5.2, so the residuals are −0.8, 0.6, 1.0, −0.6 and −0.2. They sum to zero, which least squares always guarantees when there's an intercept.
+
+![The worked example as a scatter plot: hours studied from 1 to 5 against quiz score. The five points are (1, 2), (2, 4), (3, 5), (4, 4) and (5, 5). The least-squares line ŷ = 2.2 + 0.6x runs through them and through the point of averages (3, 4). A short vertical segment joins each point to the line, showing its residual: −0.8, +0.6, +1.0, −0.6 and −0.2. The sum of the squared residuals is 2.4, and no other straight line gets lower.](/notes/linear-regression-fit.svg)
+
+### Many inputs: the normal equations
+
+With several inputs, the same calculus gives the **normal equations**:
+
+`XᵀX β = Xᵀy`  so  `β = (XᵀX)⁻¹ Xᵀy`
+
+That's the whole fit in one line of linear algebra. In practice libraries don't actually invert `XᵀX`, which is slow and numerically fragile when inputs are nearly duplicates of each other. They solve the system with a **QR** or **SVD** decomposition instead (`numpy.linalg.lstsq` does this). The cost grows with the square of the number of features, which is fine for hundreds or thousands of features and painful for millions.
+
+### Gradient descent
+
+For very large datasets, or as a stepping stone to neural networks, you can instead start with any `β` and improve it step by step. The gradient of the mean squared error points uphill, so step the other way:
+
+`β ← β − α · (2/n) · Xᵀ(Xβ − y)`
+
+where `α` is the **learning rate**. Too small and it crawls; too large and it overshoots and diverges. Because the loss is a perfect bowl, gradient descent can't get stuck in a bad valley: it always heads for the one minimum. Scaling the features to similar ranges first makes the bowl rounder and the descent much faster. **Stochastic** gradient descent uses a small random batch of rows per step, so it never needs the whole dataset in memory.
+
+This is the bridge to deep learning. A single linear layer trained on mean squared error *is* linear regression. A neural network is many such layers with non-linear functions in between, trained by the same gradient steps, just on a bowl that's no longer a bowl.
+
+## How good is the fit?
+
+- **R²** (the coefficient of determination) is the share of the variation in `y` that the model explains: `R² = 1 − SSE / SST`, where `SST = Σ (yᵢ − ȳ)²` is the variation around the plain average. In the example, `SSE = 2.4` and `SST = 6`, so `R² = 0.6`: hours studied explains 60% of the spread in scores. `R² = 0` means no better than predicting the average every time; `1` means a perfect fit.
+- **RMSE** (root mean squared error) is the typical size of a miss, in the same units as `y`. "Our price model is off by about $40,000" is more useful to most people than an `R²`.
+- **MAE** (mean absolute error) is similar but less dominated by a few big misses.
+
+Always measure on data the model **didn't** train on. Adding inputs can only raise training `R²`, even inputs that are pure noise, so a model with 50 features can look great on its training set and do badly on new data. Hold out a test set, or use cross-validation. (**Adjusted R²** penalises extra features for the same reason.)
+
+## Reading the coefficients
+
+A big part of linear regression's appeal is that the coefficients are readable. In a price model, a coefficient of 4,800 on floor area says: *holding the other inputs fixed*, each extra square metre goes with $4,800 more on the price.
+
+Three things to keep in mind:
+
+- **"Holding the others fixed" matters.** A coefficient's meaning depends on what else is in the model. Add or remove an input and the others can change a lot, even flip sign.
+- **Units decide size.** A coefficient on area in square metres will be ten times smaller than one on area in tenths of square metres. To compare how much each input matters, standardise the inputs first.
+- **It's association, not causation.** If ice cream sales predict drownings, it's because both rise in summer. Regression on observational data shows what moves together, not what causes what. Causal claims need an experiment, or careful methods built for the question.
+
+Statistics packages also report a **standard error** for each coefficient, with a confidence interval and a p-value. These say how much a coefficient would wobble if you collected a fresh sample: a slope of 0.6 with a 95% interval of 0.5 to 0.7 is solid; one with an interval of −0.4 to 1.6 might be zero.
+
+## The assumptions
+
+Least squares will fit a line to anything. Whether that line, and especially its confidence intervals, can be trusted depends on four assumptions, often remembered as **LINE**:
+
+- **Linear**: the real relationship is close to a straight line (in the parameters; more on that below).
+- **Independent** errors: one point's error doesn't tell you about another's. Often broken by time series, where today's error is like yesterday's, and by repeated measurements of the same people.
+- **Normal** errors: the residuals are roughly bell-shaped. This matters mainly for the p-values and intervals, much less for the predictions themselves, and matters less as datasets grow.
+- **Equal variance**: the spread of the errors is the same everywhere along the line (**homoscedasticity**). Prices often break this: errors on expensive flats are bigger than on cheap ones.
+
+The best check is a **residual plot**: residuals against predicted values. A healthy model shows a shapeless band around zero. A curve means the relationship isn't linear; a funnel means the spread grows; clusters or waves mean something is missing.
+
+![Three residual plots, each showing residuals against predicted values. Left, healthy: points scattered evenly in a flat band around zero with no pattern. Middle, curved: the residuals form a U shape, meaning the true relationship bends and a straight line misses it; fix by transforming inputs or adding a squared term. Right, funnel: the spread of residuals widens as predictions grow, meaning unequal variance; fix by modelling the log of y or using robust standard errors.](/notes/linear-regression-residuals.svg)
+
+Two more problems to look for:
+
+- **Multicollinearity**: two inputs that are nearly the same, such as floor area in square metres and number of rooms. Predictions are fine, but the model can't tell which one deserves the credit, so their coefficients become unstable and their standard errors balloon.
+- **Outliers and high-leverage points**: a single unusual point, especially one with an extreme `x`, can drag the whole line. Plot the data, and check measures such as Cook's distance.
+
+## "Linear" is more flexible than it sounds
+
+"Linear" means linear in the **coefficients**, not in the inputs. You can transform the inputs however you like and it's still linear regression:
+
+- **Polynomials**: add `x²` (and `x³`) as extra inputs to fit a curve.
+- **Logs**: modelling `log(price)` turns "each square metre adds $4,800" into "each square metre adds about 1%", which often fits prices, salaries and populations better, and fixes a funnel-shaped residual plot.
+- **Categories**: turn a categorical input such as town into **one-hot** 0/1 columns, one per town (minus one, which becomes the baseline).
+- **Interactions**: a column `area × is_central` lets an extra square metre be worth more in central areas.
+
+The more inputs you add, the more the model can **overfit**: fit the noise in the training data rather than the pattern. **Regularisation** adds a penalty for large coefficients:
+
+- **Ridge** (L2) adds `λ Σ βⱼ²`. It shrinks all coefficients towards zero, and handles multicollinearity well.
+- **Lasso** (L1) adds `λ Σ |βⱼ|`. It pushes some coefficients to exactly zero, so it also picks which features to keep.
+- **Elastic net** mixes the two.
+
+The penalty strength `λ` is chosen by cross-validation. Standardise the inputs first, so the penalty treats them all equally.
+
+## In code
+
+```python
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+x = np.array([[1], [2], [3], [4], [5]])   # hours studied, one column per feature
+y = np.array([2, 4, 5, 4, 5])             # quiz scores
+
+model = LinearRegression().fit(x, y)
+print(model.intercept_, model.coef_)      # 2.2 [0.6]
+print(model.score(x, y))                  # R² = 0.6
+print(model.predict([[6]]))               # [5.8]
+```
+
+For coefficients with standard errors, p-values and confidence intervals, use `statsmodels` (`sm.OLS(y, sm.add_constant(x)).fit().summary()`), which is built for inference where scikit-learn is built for prediction.
+
+## When to use it
+
+- **As a baseline**, always. Before reaching for gradient-boosted trees or a neural network, fit a linear model. If the fancy model can't clearly beat it, you've learned something.
+- **When you need to explain the model**, such as pricing, risk, policy, or anything a regulator or manager will ask "why" about.
+- **When data is small.** A handful of coefficients can be estimated well from a few hundred rows, where a complex model would overfit.
+- **Not** when the relationship is strongly non-linear with lots of interactions you can't guess in advance (trees and neural networks find those themselves), or when the thing you're predicting isn't a number. For yes/no outcomes, use its sibling, **logistic regression**.
+
+## The short version
+
+Linear regression predicts a number as a weighted sum of inputs, choosing the weights that minimise the squared errors. With one input, the slope is covariance over variance; with many, it's one line of linear algebra, or gradient descent at scale. Check it on held-out data, read the coefficients as associations with everything else held fixed, and look at the residual plot before trusting it. Transform inputs to bend the line, and regularise when there are many of them.

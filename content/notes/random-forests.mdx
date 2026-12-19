@@ -1,0 +1,155 @@
+---
+id: AI-03
+title: "Random forests"
+date: "2026.12"
+sections: ["AI, ML & LLMs"]
+order: 0
+tags: [machine learning, statistics, ensembles]
+excerpt: "Hundreds of deliberately different decision trees, each a bit wrong in its own way, averaged into one strong model: how trees split, why randomness helps, and when to reach for a forest."
+---
+
+A **random forest** is a crowd of decision trees. Each tree is trained on a slightly different random version of the data and looks at a random handful of features at each decision, so the trees all come out different. To predict, the forest asks every tree and takes the majority vote (for categories) or the average (for numbers).
+
+Any one tree is a mediocre, jumpy model. Hundreds of them averaged together are one of the best general-purpose models for tabular data: accurate, hard to break, and needing very little tuning. Leo Breiman published the method in 2001, building on his earlier idea of **bagging** and on Tin Kam Ho's random decision forests.
+
+## Start with one decision tree
+
+A **decision tree** predicts by asking a series of yes/no questions about the inputs:
+
+- Is the floor area over 90 m²?
+  - Yes: is the lease over 60 years left? …
+  - No: is it within 500 m of an MRT station? …
+
+Each question splits the data in two, and each final **leaf** gives a prediction: the most common class among the training rows that ended up there, or their average value.
+
+### How a tree picks its questions
+
+Training is greedy. At each node the tree tries every feature and every threshold, and picks the split that makes the two halves the **purest**: each side as dominated by one answer as possible.
+
+For classification, purity is usually measured by **Gini impurity**: `1 − Σ pₖ²`, where `pₖ` is the share of rows in class `k`. It's 0 when a node is all one class and 0.5 for a 50/50 split of two classes.
+
+An example. Ten emails, 5 spam and 5 not: Gini is `1 − (0.5² + 0.5²) = 0.5`. Try splitting on "contains the word *free*":
+
+- 4 emails contain it, all spam. Gini `0`.
+- 6 don't: 1 spam, 5 not. Gini `1 − ((1/6)² + (5/6)²) ≈ 0.28`.
+
+Weighted by size, the impurity after the split is `0.4 × 0 + 0.6 × 0.28 ≈ 0.17`, down from 0.5. The tree compares that drop with every other possible split and keeps the best one, then repeats on each half. (**Entropy** is an alternative measure that usually picks the same splits. For predicting numbers, the tree instead picks the split that most reduces the variance within each half.)
+
+### Why one tree isn't enough
+
+Left to grow until every leaf is pure, a tree memorises its training data, noise included. It has low **bias** (it can fit almost any pattern) but very high **variance**: change a few training rows and you can get a completely different tree, because one different split near the top changes everything below it. You can limit its depth, but then it's too simple to fit well. One tree can't get both.
+
+## The fix: average many different trees
+
+Averaging reduces variance. If you average `B` predictions that each have variance `σ²` and are completely independent, the variance of the average is `σ²/B`. A hundred independent noisy models make one quiet one.
+
+The catch is the word *independent*. If the predictions are correlated with correlation `ρ`, the variance of the average is:
+
+`ρσ² + (1 − ρ) σ² / B`
+
+Adding more trees shrinks only the second term. The first term stays, so a forest of near-identical trees is no better than one tree. **The whole design of a random forest is about making the trees disagree**, using two sources of randomness.
+
+### Randomness 1: bootstrap samples
+
+Each tree trains on a **bootstrap sample**: `n` rows drawn *with replacement* from the `n` training rows. Some rows appear twice or three times, and some don't appear at all. On average each tree sees about 63% of the distinct rows (the chance a given row is never picked is `(1 − 1/n)ⁿ ≈ 1/e ≈ 37%`).
+
+Training many models on bootstrap samples and averaging them is called **bagging** (bootstrap aggregating). It already helps a lot. But if one feature is very strong, every tree still picks it for the first split, and the trees stay similar.
+
+### Randomness 2: random features at each split
+
+So at **every split**, each tree may consider only a random subset of the features. Common defaults are `√p` of the `p` features for classification, and around `p/3` for regression (Breiman's suggestion; scikit-learn's regressor considers all of them unless you set `max_features`).
+
+This sounds like it should make the trees worse, and individually it does. But it forces some trees to build around the second- and third-best features, which decorrelates them and lowers `ρ`. The forest comes out better even though every tree in it is weaker.
+
+![How a random forest is built. The training data is resampled with replacement into several bootstrap samples, one per tree. Each tree is grown on its own sample, and at every split it may consider only a random subset of the features, so the trees come out different. To predict, a new row is passed down every tree: for classification the trees vote (here three say yes and one says no, so the forest says yes); for regression the predictions are averaged.](/notes/random-forest-build.svg)
+
+## A free test set: out-of-bag error
+
+Because each tree never saw about 37% of the rows, you can test each row on just the trees that didn't train on it, and combine those predictions. That's the **out-of-bag** (OOB) estimate: an honest measure of accuracy on unseen data, with no separate validation set and no extra training. It's close to what cross-validation would give, at a fraction of the cost.
+
+## Smoother than a tree, but flat at the edges
+
+Each tree's prediction is a step function: flat within each leaf, jumping between them. A single deep tree follows every bump of the noise. Averaging hundreds of slightly different step functions smooths them out into something close to the real pattern.
+
+But every prediction is an average of training values, so a forest **can't predict outside the range it was trained on**. Ask about a flat bigger than any in the training data and it predicts roughly the price of the biggest flat it saw. Linear regression would follow the trend; a forest goes flat. For data that drifts upward over time, such as prices or demand, that's a real limitation.
+
+![A regression example on noisy data following a curve. A single fully grown decision tree is a jagged step function that chases every noisy point. The random forest of 200 trees, averaging them, gives a much smoother curve that follows the true pattern. Past the right edge of the training data, both stay flat at the last values they saw instead of continuing the trend, because a tree can only predict averages of training values.](/notes/random-forest-fit.svg)
+
+## Settings that matter
+
+Random forests are known for working well with defaults, but these are the knobs:
+
+- **Number of trees** (`n_estimators`). More trees never make a forest overfit; they only reduce noise, with diminishing returns. A few hundred is typical. The cost is training time, memory and prediction speed.
+- **Features per split** (`max_features`). The most important one to tune. Lower makes trees more different but individually weaker.
+- **Tree size** (`max_depth`, `min_samples_leaf`). Fully grown trees are the classic choice, since averaging handles their variance. Requiring a few rows per leaf often helps on noisy data and makes the model much smaller.
+- **Class weights**, for imbalanced problems where the interesting class is rare, such as fraud.
+
+There's no need to scale or normalise inputs: a tree only ever asks "is this value above a threshold?", so units don't matter.
+
+## Which features matter?
+
+Forests report a **feature importance** for every input, but the default one needs care:
+
+- **Impurity-based importance** (the default in scikit-learn) adds up how much each feature reduced impurity across all splits. It's free to compute, but biased towards features with many distinct values, such as IDs or continuous numbers, and it's measured on training data, so it can credit features the forest used to memorise noise.
+- **Permutation importance** is more trustworthy: shuffle one feature's column in a held-out set and measure how much accuracy drops. If scrambling a feature doesn't hurt, the model didn't really need it.
+- **SHAP values** go further and explain individual predictions: how much each feature pushed this particular prediction up or down.
+
+When two features are strongly correlated, both kinds of importance split the credit between them, so each can look less important than it is.
+
+## In code
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+forest = RandomForestClassifier(
+    n_estimators=300,
+    max_features="sqrt",
+    min_samples_leaf=2,
+    oob_score=True,
+    n_jobs=-1,          # trees are independent, so train them in parallel
+    random_state=0,
+).fit(X_train, y_train)
+
+print(forest.oob_score_)              # accuracy estimated from out-of-bag rows
+print(forest.score(X_test, y_test))   # accuracy on the held-out test set
+
+imp = permutation_importance(forest, X_test, y_test, n_repeats=10, random_state=0)
+```
+
+`RandomForestRegressor` works the same way for predicting numbers.
+
+## Random forests versus gradient boosting
+
+The other famous way to combine trees is **gradient boosting** (XGBoost, LightGBM, CatBoost). Instead of growing independent trees in parallel and averaging them, boosting grows small trees **one after another**, each one trained to fix the errors the previous ones still make.
+
+- **Accuracy**: on most tabular problems, well-tuned boosting edges out a random forest, and it dominates competitions.
+- **Tuning**: boosting has more settings that matter (learning rate, number of rounds, depth) and can overfit if you keep adding trees. A forest is hard to get badly wrong with defaults.
+- **Training**: forest trees train in parallel; boosting is sequential, though modern libraries are very fast.
+
+A common workflow is linear regression as a baseline, a random forest for a strong low-effort model, and gradient boosting if the last few percent matter.
+
+## Strengths and weaknesses
+
+Good at:
+
+- Non-linear patterns and interactions between features, found automatically.
+- Mixed data: numbers and categories, different scales, skewed distributions, outliers in the inputs.
+- Working well out of the box, with a built-in accuracy estimate (OOB).
+- Being hard to overfit by adding trees.
+
+Not good at:
+
+- **Extrapolation**: predictions are stuck inside the range of the training targets.
+- **Size and speed**: hundreds of deep trees can take hundreds of megabytes and make predictions slow, which matters for real-time serving.
+- **Explainability**: you can't read a forest like you read a regression's coefficients; you need importance scores or SHAP.
+- **Very high-dimensional sparse data**, such as text as word counts, where linear models are often better.
+- **Images, audio and language**, where neural networks win easily.
+- **Probabilities**: the share of trees voting "yes" isn't a well-calibrated probability; calibrate it if you need real probabilities.
+
+## The short version
+
+A decision tree splits data with yes/no questions that make each group as pure as possible; it fits well but varies wildly. A random forest trains hundreds of trees, each on a bootstrap sample and each picking from a random subset of features at every split, so their errors are different, then averages them. That cuts variance without adding much bias. It needs little tuning or preprocessing, gives a free out-of-bag accuracy estimate, and is a strong default for tabular data, but it can't extrapolate beyond the training range and is harder to explain than a linear model.
