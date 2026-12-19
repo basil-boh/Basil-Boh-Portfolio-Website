@@ -1,0 +1,157 @@
+---
+id: AI-04
+title: "Logistic regression"
+date: "2026.12"
+sections: ["AI, ML & LLMs"]
+order: 0
+tags: [statistics, machine learning, classification]
+excerpt: "Linear regression's sibling for yes/no questions: squeezing a straight line through a sigmoid to get probabilities, fitting it with log loss, reading coefficients as odds ratios, and choosing a threshold."
+---
+
+**Logistic regression** predicts the **probability** that something is true: that an email is spam, a loan defaults, a customer clicks, a tumour is malignant. Despite the name, it's used for **classification**, and it's the standard first model for any yes/no question.
+
+It takes the same weighted sum as [linear regression](/notes/linear-regression) and passes it through an S-shaped curve that turns any number into a probability between 0 and 1. That one change makes it the bridge between classic statistics and neural networks: the last layer of a modern classifier, and even the next-word prediction of an LLM, is logistic regression generalised to many classes.
+
+## Why not just use linear regression?
+
+Code the outcome as 1 (yes) or 0 (no) and fit a straight line, and two things go wrong:
+
+- **Predictions escape 0 to 1.** A line keeps going, so it will predict a probability of 1.3 for some inputs and −0.2 for others, which means nothing.
+- **Extreme points bend the line.** A few cases far out on the x-axis, which are clearly "yes" anyway, pull the line towards them and shift where it crosses 0.5 for everyone else.
+
+What we want is something that rises smoothly from 0 to 1 and flattens out at both ends, because more evidence should push a probability towards certainty but never past it.
+
+## The sigmoid
+
+The **sigmoid** (or logistic) function does exactly that:
+
+`σ(z) = 1 / (1 + e⁻ᶻ)`
+
+Feed it any number `z` and it returns something between 0 and 1: `σ(0) = 0.5`, large positive `z` approaches 1, large negative `z` approaches 0.
+
+Logistic regression computes the usual linear score and squashes it:
+
+`z = β₀ + β₁x₁ + … + βₚxₚ`
+`p = σ(z)`
+
+### A worked example
+
+Hours studied against passing an exam. Suppose the fitted model is `z = −4 + 1.5 × hours`:
+
+| Hours | `z` | `p = σ(z)` |
+|---|---|---|
+| 1 | −2.5 | 0.08 |
+| 2 | −1.0 | 0.27 |
+| 3 | 0.5 | 0.62 |
+| 4 | 2.0 | 0.88 |
+| 5 | 3.5 | 0.97 |
+
+The **decision boundary** is where `z = 0` and the probability is exactly 0.5: `−4 + 1.5 × hours = 0`, so about 2.7 hours. Study more than that and the model predicts a pass.
+
+![Logistic regression on exam data. Students who failed are dots along the bottom at 0, students who passed along the top at 1, plotted by hours studied from 0 to 6. The fitted sigmoid curve rises smoothly from near 0 to near 1, crossing 0.5 at about 2.7 hours, which is the decision boundary. A straight line fitted to the same data, shown for comparison, runs below 0 on the left and above 1 on the right.](/notes/logistic-regression-sigmoid.svg)
+
+## Reading the coefficients: odds
+
+The coefficients aren't in units of probability, because the same step in `z` moves the probability a lot near 0.5 and barely at all near 0 or 1. They're in units of **log-odds**.
+
+The **odds** of an event are `p / (1 − p)`: a probability of 0.8 is odds of 4 to 1. Undo the sigmoid and you get:
+
+`log(p / (1 − p)) = β₀ + β₁x₁ + … + βₚxₚ`
+
+So logistic regression is a linear model of the **log-odds**, and that gives each coefficient a clean meaning: raising `xⱼ` by one **multiplies the odds** by `e^βⱼ`, the **odds ratio**.
+
+In the example, `e^1.5 ≈ 4.5`: each extra hour of study multiplies the odds of passing by about 4.5, whether you're going from 1 to 2 hours or from 4 to 5. A negative coefficient shrinks the odds, and a coefficient of 0 (odds ratio 1) means the feature makes no difference. Medical and social science papers report results this way all the time: "smokers had 2.3 times the odds of …".
+
+## Fitting it: log loss
+
+There's no neat formula like linear regression's. Instead, logistic regression picks the coefficients that make the observed outcomes **most likely** (maximum likelihood). Taking logs and flipping the sign turns that into minimising the **log loss** (also called **cross-entropy**):
+
+`L = −Σ [ yᵢ log(pᵢ) + (1 − yᵢ) log(1 − pᵢ) ]`
+
+For each example, only one term is active. If it was a "yes" (`y = 1`) you pay `−log(p)`; if a "no", `−log(1 − p)`. So:
+
+- Predict 0.9 for a "yes": cost `−log(0.9) ≈ 0.11`. Small.
+- Predict 0.5: cost `0.69`. Unsure costs something.
+- Predict 0.01 for a "yes": cost `−log(0.01) ≈ 4.6`. **Confident and wrong is punished heavily**, and the cost goes to infinity as the prediction approaches 0.
+
+![Log loss for one example whose true answer is yes, plotted against the predicted probability p from 0 to 1. The cost is −log(p): near zero when p is close to 1, 0.69 at p = 0.5, and climbing steeply towards infinity as p approaches 0. Marked points: p = 0.9 costs 0.11, p = 0.5 costs 0.69, p = 0.1 costs 2.3 and p = 0.01 costs 4.6. Squared error, shown for comparison, never costs more than 1, so it barely distinguishes confidently wrong from unsure.](/notes/logistic-regression-logloss.svg)
+
+Why not squared error, as in linear regression? Combined with the sigmoid it gives a bumpy loss surface with flat regions where training stalls, and it caps the penalty for a confident mistake at 1. Log loss is **convex** for logistic regression, a single bowl with one bottom, so gradient descent (or the faster Newton's method that statistics packages use) always finds the best fit.
+
+The gradient comes out remarkably simple:
+
+`∇L = Xᵀ(p − y)`
+
+the inputs weighted by how wrong each prediction was. It's the same shape as linear regression's gradient, with predicted probabilities in place of predicted values. This exact pairing of sigmoid (or softmax) with cross-entropy is how almost every neural network classifier is trained.
+
+## From probabilities to decisions
+
+The model gives a probability. Turning it into a yes/no needs a **threshold**, and 0.5 is only the default.
+
+- A **cancer screen** should flag anyone above, say, 0.1: missing a real case is far worse than a follow-up test.
+- A **spam filter** might require 0.95: losing a real email to the spam folder is worse than letting some spam through.
+
+Lowering the threshold catches more true cases (**recall** goes up) at the cost of more false alarms (**precision** goes down). The **ROC curve** shows that trade-off at every threshold, and the area under it (**AUC**) summarises how well the model ranks positives above negatives regardless of threshold: 0.5 is a coin flip, 1.0 is perfect.
+
+Be careful with **accuracy** on imbalanced data. If 1% of transactions are fraud, a model that always says "not fraud" is 99% accurate and useless. Look at precision, recall and AUC instead.
+
+A strength of logistic regression is that its probabilities are usually **well calibrated**: among cases it gives 0.7, roughly 70% really are positive. Many other models (random forests, SVMs, boosted trees) produce scores that need recalibrating before you can read them as probabilities.
+
+## The decision boundary is a straight line
+
+With two features, the boundary `z = 0` is a straight line through the plane; with more, a flat plane. Logistic regression is a **linear classifier**. If the classes are separated by a curve, it can't find it on its own, but as with linear regression you can add features to bend it: squares, interactions, logs, one-hot categories.
+
+## More than two classes
+
+**Multinomial** logistic regression (also called **softmax regression**) gives each class its own score `zₖ` and turns the scores into probabilities that sum to 1:
+
+`pₖ = e^zₖ / Σⱼ e^zⱼ`
+
+This is the **softmax** function. The final layer of an image classifier choosing between 1,000 categories, and the output layer of a GPT model choosing the next token from a vocabulary of 100,000, is exactly this, with the scores coming from a deep network instead of a linear formula (see [building GPT](/notes/gpt-end-to-end)).
+
+The older alternative, **one-vs-rest**, trains one yes/no model per class and picks the most confident.
+
+## Regularisation and separation
+
+If some feature perfectly separates the classes (every "yes" has `x > 3` and every "no" has `x < 3`), the likelihood keeps improving as the coefficient grows, and without a limit it runs off towards infinity. The model becomes absurdly confident.
+
+**Regularisation** fixes this, and handles many correlated features, by penalising large coefficients: L2 (**ridge**) shrinks them all, L1 (**lasso**) sets some to exactly zero and so selects features. Note that scikit-learn's `LogisticRegression` applies L2 regularisation **by default** (strength controlled by `C`, where *smaller* `C` means *stronger* regularisation). That surprises statisticians expecting textbook coefficients; use `C=np.inf` for an unregularised fit, or `statsmodels` for standard errors and p-values.
+
+## Assumptions
+
+Fewer than linear regression: no normal errors, no equal variance.
+
+- The **log-odds** are linear in the features (transform the features if not).
+- Observations are **independent**.
+- Features aren't too strongly **correlated** with each other, or coefficients become unstable.
+- Enough examples of each class. A rough rule of thumb is at least 10 to 20 cases of the rarer class per feature.
+
+## In code
+
+```python
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score, classification_report
+
+model = LogisticRegression(C=1.0, max_iter=1000).fit(X_train, y_train)
+
+proba = model.predict_proba(X_test)[:, 1]        # P(yes) for each row
+print(roc_auc_score(y_test, proba))
+print(classification_report(y_test, proba > 0.3))  # a threshold of 0.3, not 0.5
+
+import numpy as np
+print(np.exp(model.coef_))                        # odds ratios per feature
+```
+
+Scale the features first (`StandardScaler`) when you use regularisation, so the penalty treats them equally.
+
+## When to use it
+
+- **As the baseline for any classification problem.** It trains in seconds and tells you how much signal is in the features.
+- **When you need probabilities you can trust**: risk scores, pricing, ranking ads by expected clicks.
+- **When you need to explain the model**: credit scoring, medicine and policy, where odds ratios are the language of the field, and regulators often require models they can inspect.
+- **With huge, sparse data**, such as text as word counts or millions of one-hot ad features, where it's fast and hard to beat.
+- **Not** when the classes are separated by complex curved boundaries you can't engineer features for. That's where [random forests](/notes/random-forests), boosted trees, [support vector machines](/notes/support-vector-machines) with kernels or neural networks do better.
+
+## The short version
+
+Logistic regression computes a linear score and passes it through the sigmoid to get a probability. It's a linear model of the log-odds, so each coefficient's exponent is an odds ratio. It's fitted by minimising log loss, which is convex and punishes confident mistakes hard. Pick the threshold to match the cost of each kind of error, judge it with precision, recall and AUC rather than accuracy, and remember scikit-learn regularises by default. With softmax in place of the sigmoid, it's the output layer of nearly every neural network.

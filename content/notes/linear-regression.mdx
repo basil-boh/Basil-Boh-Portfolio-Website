@@ -173,7 +173,7 @@ For coefficients with standard errors, p-values and confidence intervals, use `s
 - **As a baseline**, always. Before reaching for gradient-boosted trees or a neural network, fit a linear model. If the fancy model can't clearly beat it, you've learned something.
 - **When you need to explain the model**, such as pricing, risk, policy, or anything a regulator or manager will ask "why" about.
 - **When data is small.** A handful of coefficients can be estimated well from a few hundred rows, where a complex model would overfit.
-- **Not** when the relationship is strongly non-linear with lots of interactions you can't guess in advance (trees and neural networks find those themselves), or when the thing you're predicting isn't a number. For yes/no outcomes, use its sibling, **logistic regression**.
+- **Not** when the relationship is strongly non-linear with lots of interactions you can't guess in advance (trees and neural networks find those themselves), or when the thing you're predicting isn't a number. For yes/no outcomes, use its sibling, [logistic regression](/notes/logistic-regression).
 
 ## The short version
 

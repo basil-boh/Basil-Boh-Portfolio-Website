@@ -1,0 +1,129 @@
+---
+id: AI-05
+title: "Support vector machines"
+date: "2026.12"
+sections: ["AI, ML & LLMs"]
+order: 0
+tags: [machine learning, classification, kernels]
+excerpt: "Separating two classes with the widest possible gap: margins, support vectors, the soft-margin trade-off, and the kernel trick that draws curved boundaries without ever computing the curve."
+---
+
+A **support vector machine** (SVM) classifies data by drawing the boundary between two classes that leaves the **widest possible gap** on either side. It doesn't just find *a* line that separates the classes; it finds the one that's furthest from both, on the idea that a boundary with lots of room to spare will make fewer mistakes on new data.
+
+Add the **kernel trick**, and the same method draws curved boundaries of almost any shape. Through the late 1990s and 2000s, SVMs were often the most accurate classifiers available, for text, handwriting, images and biology, until gradient-boosted trees and deep learning took over. They're still a strong choice for small and medium datasets with many features, and the ideas behind them (margins, kernels, hinge loss) run all through machine learning.
+
+## The widest street
+
+Picture two classes of points on a plane, which a straight line can separate. There are infinitely many lines that do it. Some pass right next to a point of one class; a slightly different new point there would land on the wrong side.
+
+The SVM picks the line in the middle of the **widest street** you can fit between the two classes. The width of that street is the **margin**.
+
+The line is the set of points where `w · x + b = 0`, with `w` a vector of weights (pointing across the street) and `b` a shift. The model classifies a new point by which side it's on: the sign of `w · x + b`.
+
+### Support vectors
+
+Only the points right at the edge of the street decide where it goes. These are the **support vectors**, and they give the method its name. Every other point could move around, or be deleted, without changing the boundary at all, as long as it stays off the street.
+
+That makes an SVM very different from [logistic regression](/notes/logistic-regression), where every point has some pull on the boundary. An SVM cares only about the hard cases near the border.
+
+![A maximum-margin classifier on two classes of points in a plane. The solid line is the SVM's decision boundary, and the two dashed lines parallel to it mark the edges of the margin, the widest empty street between the classes. Three points sit exactly on the dashed lines, circled: these are the support vectors, and they alone determine the boundary. A thinner grey line also separates the classes but passes close to points of both, leaving a much narrower margin.](/notes/svm-margin.svg)
+
+### As an optimisation
+
+Scale `w` and `b` so that the points at the edges satisfy `w · x + b = ±1`. Then the street's width works out to `2 / ‖w‖`. Making the street as wide as possible means making `‖w‖` as small as possible, so the **hard-margin SVM** solves:
+
+minimise `½‖w‖²` subject to `yᵢ (w · xᵢ + b) ≥ 1` for every point
+
+where each label `yᵢ` is +1 or −1. The constraint says every point must be on its own side, at least at the edge of the street. This is a **convex** problem with a single best answer, which solvers find reliably.
+
+## Soft margins: allowing some mistakes
+
+Real data is rarely cleanly separable. Classes overlap, and one mislabelled point can make a hard margin impossible, or drag the boundary somewhere silly. The **soft-margin SVM** lets points onto the street or even across it, for a price.
+
+Each point gets a **slack** `ξᵢ ≥ 0`: 0 if it's safely on its side, between 0 and 1 if it's inside the street, more than 1 if it's on the wrong side. The problem becomes:
+
+minimise `½‖w‖² + C Σ ξᵢ`
+
+The setting **C** controls the trade-off:
+
+- **Large C**: violations are expensive. The SVM bends over backwards to classify every training point correctly, accepting a narrow street. Low bias, high variance, prone to overfitting noise.
+- **Small C**: violations are cheap. A wider street that ignores a few awkward points. Smoother, more regularised, may underfit.
+
+`C` is chosen by cross-validation, usually searching powers of 10.
+
+### The same thing as a loss function: hinge loss
+
+The soft-margin problem can be rewritten without constraints:
+
+minimise `½‖w‖² + C Σ max(0, 1 − yᵢ (w · xᵢ + b))`
+
+The second term is the **hinge loss**. A point that's on its correct side *and* outside the street costs exactly zero. Inside the street or on the wrong side, the cost rises linearly with how far it is from where it should be.
+
+Compare that with logistic regression's log loss, which never quite reaches zero: even a well-classified point keeps a little pull on the boundary. The hinge's flat zero is why only support vectors matter. Seen this way, a linear SVM is just a different loss function on the same linear model, plus L2 regularisation, and it can be trained with gradient descent like anything else.
+
+## The kernel trick
+
+A straight boundary isn't always enough. Picture one class as a cluster in the middle and the other as a ring around it. No straight line separates them.
+
+But add a feature: each point's squared distance from the centre, `x₁² + x₂²`. In that new dimension, the inner points are low and the ring is high, and a flat plane slices between them. A straight boundary in the bigger space is a circle back in the original one.
+
+![The kernel trick. Left: two classes in a plane, one clustered in the middle and the other in a ring around it; no straight line can separate them. Right: the same points plotted by their distance from the centre squared (x₁² + x₂²); the inner class now sits low and the ring sits high, and a flat line separates them. Back in the original plane, that flat boundary is the circle drawn on the left, which is what an SVM with an RBF kernel learns.](/notes/svm-kernel.svg)
+
+Adding features by hand works, but it gets expensive: all the pairwise products of 1,000 features is half a million new features, and higher powers explode further. The **kernel trick** avoids building them at all.
+
+When you solve the SVM problem in its **dual** form, the data only ever appears as **dot products** between pairs of points, `xᵢ · xⱼ`. A **kernel** is a function `K(xᵢ, xⱼ)` that computes the dot product the points *would* have in some bigger feature space, directly from the original features, without ever constructing that space. Swap every dot product for a kernel, and the SVM finds a straight boundary in the big space while only ever doing cheap calculations in the small one.
+
+The common kernels:
+
+- **Linear**: `K = xᵢ · xⱼ`. No transformation; a straight boundary. Best for many features, such as text.
+- **Polynomial**: `K = (xᵢ · xⱼ + 1)ᵈ`. Equivalent to using every product of up to `d` features.
+- **RBF** (radial basis function, or Gaussian): `K = exp(−γ ‖xᵢ − xⱼ‖²)`. A similarity score: 1 for identical points, falling towards 0 as they get further apart. It corresponds to an *infinite*-dimensional feature space, which no explicit method could ever build, and it can draw almost any boundary shape. It's the default in scikit-learn and the usual first choice.
+
+With an RBF kernel, the decision for a new point is roughly a weighted vote of the support vectors, each counting more the closer it is. The setting **γ** controls how far each one's influence reaches:
+
+- **Small γ**: each support vector influences a wide area. Smooth, simple boundaries.
+- **Large γ**: influence is very local. The boundary can wrap tightly around individual points, and overfits easily.
+
+`C` and `γ` interact, so they're tuned together, typically with a grid search over powers of 10.
+
+![An RBF-kernel SVM trained on the same two-class data with three values of γ. With small γ the boundary is a smooth, nearly round curve. With a medium γ it follows the shape of the classes closely. With large γ it breaks into tight islands around individual training points, a sign of overfitting.](/notes/svm-gamma.svg)
+
+## Practical points
+
+- **Always scale the features.** SVMs work with distances, so a feature measured in thousands drowns out one measured in fractions. Standardise each feature to mean 0 and standard deviation 1 first, inside a pipeline so the test data is scaled the same way.
+- **Kernel SVMs don't scale to big data.** Training needs the kernel value for many pairs of points, between roughly `n²` and `n³` work, and memory for the kernel matrix. Tens of thousands of rows is comfortable; millions isn't. For big data use a **linear** SVM (`LinearSVC`, or `SGDClassifier` with hinge loss), which scales to millions of rows, or switch to boosted trees.
+- **No probabilities out of the box.** An SVM gives a distance from the boundary, not a probability. Scikit-learn's `probability=True` fits an extra calibration step (Platt scaling) with internal cross-validation, which slows training noticeably. If you need probabilities, logistic regression may be the simpler model.
+- **Multiple classes** are handled by combining two-class SVMs: one per pair of classes (one-vs-one, what `SVC` does) or one per class against the rest.
+- **Regression too.** **Support vector regression** (SVR) fits a tube of width `ε` around the data and ignores errors inside it, with the same kernels and the same idea of support vectors.
+
+## In code
+
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.model_selection import GridSearchCV
+
+pipe = make_pipeline(StandardScaler(), SVC(kernel="rbf"))
+
+grid = GridSearchCV(
+    pipe,
+    {"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.001, 0.01, 0.1, 1]},
+    cv=5,
+).fit(X_train, y_train)
+
+print(grid.best_params_)
+print(grid.score(X_test, y_test))
+print(grid.best_estimator_[-1].n_support_)   # support vectors per class
+```
+
+## How it compares
+
+- **Versus logistic regression**: both draw a linear boundary by default, and accuracy is often similar. Logistic regression gives calibrated probabilities and readable odds ratios; an SVM focuses only on the points near the border and, with kernels, handles curved boundaries without hand-made features.
+- **Versus random forests and boosting**: on typical business data with mixed feature types and lots of rows, [tree ensembles](/notes/random-forests) usually win and need no scaling. SVMs do comparatively well with few rows and many numeric features.
+- **Versus neural networks**: for images, audio and language, deep learning won decisively in the 2010s. Before that, classic pipelines such as hand-designed image features fed into a linear SVM were the state of the art for tasks like pedestrian detection.
+- **Where SVMs remain strong**: text classification with a linear kernel, small datasets such as medical studies with a few hundred patients, bioinformatics with thousands of gene-expression features per sample, and anywhere a solid, well-understood model with few settings is enough.
+
+## The short version
+
+An SVM separates two classes with the boundary that has the widest margin, which depends only on the support vectors at the edge. The soft margin, controlled by `C`, trades street width against training mistakes, and is the same as minimising hinge loss with L2 regularisation. The kernel trick swaps dot products for a kernel such as RBF, letting the SVM draw curved boundaries as if it had built a huge feature space, without ever building it. Scale your features, tune `C` and `γ` together, and use a linear SVM or another model once the data reaches hundreds of thousands of rows.
